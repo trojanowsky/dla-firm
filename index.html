@@ -31,6 +31,7 @@
 {"@type":"Offer","price":"390","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Rezerwacje online"}},
 {"@type":"Offer","price":"200","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Krótkie filmy na TikToka i Instagrama (4 miesięcznie)"}},
 {"@type":"Offer","price":"199","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Grafiki na posty (8 miesięcznie)"}},
+{"@type":"Offer","price":"490","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Prowadzenie social mediów (miesięcznie)"}},
 {"@type":"Offer","price":"690","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Chatbot AI na stronę"}},
 {"@type":"Offer","price":"1990","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Aplikacja lojalnościowa"}},
 {"@type":"Offer","price":"49","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Opieka nad stroną (miesięcznie)"}}]}},
@@ -157,6 +158,15 @@ header.scrolled{border-color:var(--line)}
 .posts button img{transition:transform .3s}
 .posts button:hover img{transform:translateY(-3px)}
 dialog img{max-height:88vh;max-width:92vw;width:auto;border-radius:12px}
+.case{display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:40px;margin-bottom:8px}
+.case-info h3{font-size:2.2rem;margin:6px 0 14px}
+.case-info p{color:var(--ink-2);font-size:16px;margin-bottom:18px}
+.case-info ul{list-style:none;border-top:1px solid var(--line);margin-bottom:22px}
+.case-info li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.case-info li b{color:var(--ink);font-weight:600;margin-right:6px}
+.case-reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;min-width:0}
+.case-reels .reel{width:150px}
+.posts-section .reel span{color:var(--ink);font-size:13.5px}
 /* 3D */
 .d3-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:center}
 .browser{border-radius:10px;background:#fff;overflow:hidden;border:1px solid rgba(18,17,16,.1);box-shadow:0 2px 4px rgba(18,17,16,.04),0 30px 70px -30px rgba(18,17,16,.5)}
@@ -273,9 +283,11 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   .plans{grid-template-columns:1fr}
   .plan+.plan{border-left:0;border-top:1px solid var(--line)}
   .plan.dark{border-top:0}
-  .posts{grid-template-columns:repeat(4,1fr)}
+  .posts{grid-template-columns:repeat(3,1fr)}
+  .posts button:nth-child(n+13){display:none}
   .hit{grid-template-columns:1fr;gap:16px}
   .app-panel{gap:24px}
+  .case{grid-template-columns:1fr;gap:28px}
 }
 @media (max-width:640px){
   body{font-size:16px}
@@ -297,6 +309,8 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   .group{margin-top:48px}
   .posts{grid-template-columns:repeat(2,1fr)}
   .posts button:nth-child(n+9){display:none}
+  .case{padding:24px 20px}
+  .case-reels .reel{width:140px}
   .arrows{display:none}
   .row2{grid-template-columns:1fr}
   .tab{padding:10px 14px;font-size:14.5px}
@@ -313,7 +327,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
       <li><a href="#aplikacje">Aplikacje</a></li>
       <li><a href="#filmy">Filmy</a></li>
       <li><a href="#strony-3d">Strony 3D</a></li>
-      <li><a href="#posty">Grafiki</a></li>
+      <li><a href="#posty">Social media</a></li>
       <li><a href="#cennik">Cennik</a></li>
     </ul>
     <a class="btn btn-primary" href="#kontakt">Napisz do&nbsp;mnie</a>
@@ -345,12 +359,12 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   </div>
   <div class="marquee" aria-hidden="true">
     <div class="track">
-      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-2.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-kanary.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/patus-7.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
-      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-2.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-kanary.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/patus-7.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
+      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-2.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-kanary.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/myslu-1.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
+      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-2.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-kanary.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/myslu-1.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
     </div>
     <div class="track rev">
-      <img src="assets/post/patus-1.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img class="app" src="assets/app/patus-2.jpg" alt=""><img src="assets/film/emu.jpg" alt=""><img src="assets/post/patus-10.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/bananek-9.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-4.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
-      <img src="assets/post/patus-1.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img class="app" src="assets/app/patus-2.jpg" alt=""><img src="assets/film/emu.jpg" alt=""><img src="assets/post/patus-10.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/bananek-9.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-4.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
+      <img src="assets/post/patus-1.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img class="app" src="assets/app/patus-2.jpg" alt=""><img src="assets/film/myslu-sos.jpg" alt=""><img src="assets/post/patus-10.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/myslu-3.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-4.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
+      <img src="assets/post/patus-1.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img class="app" src="assets/app/patus-2.jpg" alt=""><img src="assets/film/myslu-sos.jpg" alt=""><img src="assets/post/patus-10.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/myslu-3.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-4.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
     </div>
   </div>
 </section>
@@ -471,27 +485,50 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
 <section class="posts-section" id="posty" aria-labelledby="h-posts">
   <div class="wrap">
     <div class="head">
-      <p class="label">Grafiki</p>
+      <p class="label">Social media</p>
       <div>
-        <h2 id="h-posts" class="rv">Posty i&nbsp;grafiki do&nbsp;social mediów</h2>
-        <p class="lead">Serie postów na&nbsp;Instagram i&nbsp;Facebook w&nbsp;jednym stylu, z&nbsp;maskotką i&nbsp;kolorami marki, a&nbsp;do&nbsp;tego grafiki do&nbsp;App Store i&nbsp;Google Play.</p>
+        <h2 id="h-posts" class="rv">Prowadzę profile w&nbsp;social mediach</h2>
+        <p class="lead">Plan publikacji, rolki, karuzele, relacje i&nbsp;odpowiedzi na&nbsp;komentarze. Wszystko w&nbsp;jednym stylu, z&nbsp;kolorami i&nbsp;charakterem marki.</p>
       </div>
     </div>
+    <div class="case rv">
+      <div class="case-info">
+        <span class="kind">Prowadzenie profili od&nbsp;listopada 2026</span>
+        <h3>Myślę o&nbsp;Tobie</h3>
+        <p>Profile aplikacji dla&nbsp;seniora i&nbsp;rodziny na&nbsp;Instagramie, Facebooku i&nbsp;TikToku. Co tydzień nowe rolki, karuzele i&nbsp;relacje według planu publikacji.</p>
+        <ul><li><b>Rolki</b> pionowe filmy z&nbsp;prawdziwymi ekranami aplikacji</li><li><b>Karuzele</b> krok po&nbsp;kroku, jak działa aplikacja</li><li><b>Relacje</b> ankiety, pytania i&nbsp;zapowiedzi</li></ul>
+        <a class="arrow" href="https://www.instagram.com/mysleotobie.pl/" target="_blank" rel="noopener">@mysleotobie.pl na&nbsp;Instagramie ↗</a>
+      </div>
+      <div class="case-reels">
+        <button class="reel" data-src="assets/film/myslu-spot.mp4" data-title="Myślę o Tobie: spot"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/myslu-spot.jpg"><source src="assets/film/myslu-spot-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Spot na&nbsp;start profilu</span></button>
+        <button class="reel" data-src="assets/film/myslu-sos.mp4" data-title="Myślę o Tobie: SOS i bezpieczeństwo"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/myslu-sos.jpg"><source src="assets/film/myslu-sos-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>SOS i&nbsp;bezpieczeństwo</span></button>
+        <button class="reel" data-src="assets/film/myslu-lek.mp4" data-title="Myślę o Tobie: bliska osoba dodaje lek"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/myslu-lek.jpg"><source src="assets/film/myslu-lek-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Bliska osoba dodaje lek</span></button>
+        <button class="reel" data-src="assets/film/myslu-dzien.mp4" data-title="Myślę o Tobie: dobry dzień"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/myslu-dzien.jpg"><source src="assets/film/myslu-dzien-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Ciepłe słowa od&nbsp;bliskich</span></button>
+        <button class="reel" data-src="assets/film/myslu-15min.mp4" data-title="Myślę o Tobie: 15 minut"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/myslu-15min.jpg"><source src="assets/film/myslu-15min-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Czy lek został wzięty?</span></button>
+      </div>
+    </div>
+    <p class="group">Posty i&nbsp;karuzele</p>
     <div class="posts rv">
+      <button data-img="assets/post/myslu-1.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: co potrafi aplikacja"><img src="assets/post/myslu-1.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: co potrafi aplikacja"></button>
       <button data-img="assets/post/patus-1.jpg" aria-label="Powiększ: Post patus: co się kroi na dzielni"><img src="assets/post/patus-1.jpg" width="400" height="500" loading="lazy" alt="Post patus: co się kroi na dzielni"></button>
       <button data-img="assets/post/bananek-1.jpg" aria-label="Powiększ: Post Bananek: drobne sprawy załatwione"><img src="assets/post/bananek-1.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: drobne sprawy załatwione"></button>
+      <button data-img="assets/post/myslu-2.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: plan leków"><img src="assets/post/myslu-2.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: plan leków"></button>
       <button data-img="assets/post/patus-2.jpg" aria-label="Powiększ: Post patus: ja tu wszystko widzę"><img src="assets/post/patus-2.jpg" width="400" height="500" loading="lazy" alt="Post patus: ja tu wszystko widzę"></button>
       <button data-img="assets/post/bananek-4.jpg" aria-label="Powiększ: Post Bananek: worek pod drzwiami"><img src="assets/post/bananek-4.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: worek pod drzwiami"></button>
+      <button data-img="assets/post/myslu-3.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: co widzi bliska osoba"><img src="assets/post/myslu-3.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: co widzi bliska osoba"></button>
       <button data-img="assets/post/patus-7.jpg" aria-label="Powiększ: Post patus: zagadka o Lublinie"><img src="assets/post/patus-7.jpg" width="400" height="500" loading="lazy" alt="Post patus: zagadka o Lublinie"></button>
       <button data-img="assets/post/bananek-8.jpg" aria-label="Powiększ: Post Bananek: rano auto bez śniegu"><img src="assets/post/bananek-8.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: rano auto bez śniegu"></button>
+      <button data-img="assets/post/myslu-4.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: za zgodą seniora"><img src="assets/post/myslu-4.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: za zgodą seniora"></button>
       <button data-img="assets/post/patus-8.jpg" aria-label="Powiększ: Post patus: co znaczą pinezki"><img src="assets/post/patus-8.jpg" width="400" height="500" loading="lazy" alt="Post patus: co znaczą pinezki"></button>
       <button data-img="assets/post/bananek-9.jpg" aria-label="Powiększ: Post Bananek: pomoc dla mamy, taty, babci"><img src="assets/post/bananek-9.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: pomoc dla mamy, taty, babci"></button>
+      <button data-img="assets/post/myslu-5.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: na ile dni starczy leków"><img src="assets/post/myslu-5.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: na ile dni starczy leków"></button>
       <button data-img="assets/post/patus-10.jpg" aria-label="Powiększ: Post patus: jesteśmy w App Store"><img src="assets/post/patus-10.jpg" width="400" height="500" loading="lazy" alt="Post patus: jesteśmy w App Store"></button>
       <button data-img="assets/post/bananek-11.jpg" aria-label="Powiększ: Post Bananek: zaufanie, które widać"><img src="assets/post/bananek-11.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: zaufanie, które widać"></button>
+      <button data-img="assets/post/myslu-6.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: wizyty w jednym miejscu"><img src="assets/post/myslu-6.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: wizyty w jednym miejscu"></button>
       <button data-img="assets/post/patus-11.jpg" aria-label="Powiększ: Post patus: szacun dla ekipy"><img src="assets/post/patus-11.jpg" width="400" height="500" loading="lazy" alt="Post patus: szacun dla ekipy"></button>
       <button data-img="assets/post/bananek-15.jpg" aria-label="Powiększ: Post Bananek: dorób na swoim osiedlu"><img src="assets/post/bananek-15.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: dorób na swoim osiedlu"></button>
     </div>
-    <div class="posts-note"><span>Serie dla&nbsp;aplikacji patus i&nbsp;Bananek.</span><span>Grafiki na&nbsp;posty: 8 miesięcznie za&nbsp;199 zł.</span></div>
+    <div class="posts-note"><span>Serie dla&nbsp;Myślę o&nbsp;Tobie, patusa i&nbsp;Bananka.</span><span>Grafiki na&nbsp;posty: 8 miesięcznie za&nbsp;199 zł.</span></div>
   </div>
 </section>
 
@@ -531,6 +568,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
     <div class="rows rv">
       <div class="row"><div><h3>Krótkie filmy na&nbsp;TikToka i&nbsp;Instagrama</h3><p>4 filmy miesięcznie z&nbsp;Twoich zdjęć i&nbsp;nagrań, z&nbsp;muzyką na&nbsp;licencji.</p></div><div class="amt">200 zł<small>miesięcznie</small></div></div>
       <div class="row"><div><h3>Grafiki na&nbsp;posty</h3><p>8 grafik miesięcznie w&nbsp;jednym stylu, gotowych do&nbsp;wrzucenia.</p></div><div class="amt">199 zł<small>miesięcznie</small></div></div>
+      <div class="row"><div><h3>Prowadzenie social mediów</h3><p>Facebook i&nbsp;Instagram: plan, posty, grafiki i&nbsp;odpowiedzi na&nbsp;komentarze.</p></div><div class="amt">490 zł<small>miesięcznie</small></div></div>
       <div class="row"><div><h3>Wizytówka Google</h3><p>Uzupełniony profil w&nbsp;Mapach Google: zdjęcia, godziny, kategorie i&nbsp;pierwsze posty.</p></div><div class="amt">199 zł<small>jednorazowo</small></div></div>
       <div class="row"><div><h3>Rezerwacje online</h3><p>Kalendarz na&nbsp;stronie. Klient sam wybiera termin i&nbsp;dostaje przypomnienie mailem.</p></div><div class="amt">390 zł<small>jednorazowo</small></div></div>
       <div class="row"><div><h3>Chatbot AI na&nbsp;stronę</h3><p>Odpowiada klientom o&nbsp;godziny, ceny i&nbsp;dojazd, także w&nbsp;nocy. Zawsze mówi, że&nbsp;jest asystentem AI.</p></div><div class="amt">690 zł<small>+ 49 zł miesięcznie</small></div></div>
@@ -617,17 +655,18 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
           <option>Jeszcze nie wiem, doradź</option>
           <option>Strona-wizytówka (500 zł)</option>
           <option>Strona firmowa (1 000 zł)</option>
-          <option>Strona 3D (od&nbsp;2 000 zł)</option>
-          <option>Filmy na&nbsp;TikToka i&nbsp;Instagrama (200 zł/mies.)</option>
-          <option>Grafiki na&nbsp;posty (199 zł/mies.)</option>
+          <option>Strona 3D (od 2 000 zł)</option>
+          <option>Filmy na TikToka i Instagrama (200 zł/mies.)</option>
+          <option>Grafiki na posty (199 zł/mies.)</option>
+          <option>Prowadzenie social mediów (490 zł/mies.)</option>
           <option>Wizytówka Google (199 zł)</option>
           <option>Rezerwacje online (390 zł)</option>
           <option>Chatbot AI (690 zł)</option>
           <option>Aplikacja lojalnościowa (1 990 zł)</option>
-          <option>Aplikacja na&nbsp;telefon (wycena)</option>
-          <option>Pakiet Start w&nbsp;sieci (599 zł)</option>
+          <option>Aplikacja na telefon (wycena)</option>
+          <option>Pakiet Start w sieci (599 zł)</option>
           <option>Pakiet Rezerwuj online (1 190 zł)</option>
-          <option>Pakiet Lokal na&nbsp;topie (1 290 zł)</option>
+          <option>Pakiet Lokal na topie (1 290 zł)</option>
         </select>
       </label>
       <label>Wiadomość<textarea name="wiadomosc" placeholder="Np. mam szkołę jazdy w Lublinie i chcę, żeby kursanci mogli zapisywać się przez internet."></textarea></label>
