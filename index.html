@@ -167,6 +167,21 @@ dialog img{max-height:88vh;max-width:92vw;width:auto;border-radius:12px}
 .case-reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;min-width:0}
 .case-reels .reel{width:150px}
 .posts-section .reel span{color:var(--ink);font-size:13.5px}
+.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.demo-card{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s}
+.demo-card:hover{border-color:var(--ink)}
+.demo-card .browser{border-radius:0;border:0;border-bottom:1px solid var(--line);box-shadow:none}
+.demo-card .browser-bar b{max-width:none;margin-right:8px}
+.demo-card .browser img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.demo-body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
+.demo-body h3{font-size:1.6rem;margin:6px 0 4px}
+.demo-price{font-weight:600;font-size:15.5px;margin-bottom:12px}
+.demo-body p{color:var(--ink-2);font-size:15px;line-height:1.5}
+.demo-body p.demo-price{color:var(--ink)}
+.demo-note{font-size:13.5px;color:var(--ink-3);margin:16px 0 18px;margin-top:auto;padding-top:16px}
+.demo-card .btn{align-self:flex-start;padding:13px 18px;font-size:15px}
+.demo-card:hover .btn{border-color:var(--ink)}
+.row p a,.plan li a{color:inherit}
 /* 3D */
 .d3-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:center}
 .browser{border-radius:10px;background:#fff;overflow:hidden;border:1px solid rgba(18,17,16,.1);box-shadow:0 2px 4px rgba(18,17,16,.04),0 30px 70px -30px rgba(18,17,16,.5)}
@@ -287,6 +302,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   .posts button:nth-child(n+13){display:none}
   .hit{grid-template-columns:1fr;gap:16px}
   .app-panel{gap:24px}
+  .demo-grid{grid-template-columns:1fr;max-width:620px}
   .case{grid-template-columns:1fr;gap:28px}
 }
 @media (max-width:640px){
@@ -324,6 +340,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   <div class="wrap nav">
     <a class="brand" href="#top">Mikołaj Trojanowski<small>Strony, aplikacje i&nbsp;filmy, Lublin</small></a>
     <ul>
+      <li><a href="#strony">Strony</a></li>
       <li><a href="#aplikacje">Aplikacje</a></li>
       <li><a href="#filmy">Filmy</a></li>
       <li><a href="#strony-3d">Strony 3D</a></li>
@@ -369,7 +386,33 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   </div>
 </section>
 
-<section id="aplikacje" aria-labelledby="h-apps" style="padding-top:0">
+<section id="strony" aria-labelledby="h-demo" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">Strony</p>
+      <div>
+        <h2 id="h-demo" class="rv">Przykładowe strony dla&nbsp;małych firm</h2>
+        <p class="lead">Tak mogą wyglądać pakiety z&nbsp;cennika. Każde demo działa naprawdę: można je przewijać, klikać i&nbsp;sprawdzić na&nbsp;telefonie.</p>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <a class="demo-card rv" href="https://trojanowsky.github.io/demo-wizytowka/" target="_blank" rel="noopener">
+        <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><b>trojanowsky.github.io/demo-wizytowka</b></div><img src="assets/img/demo-wizytowka-720.jpg" srcset="assets/img/demo-wizytowka-720.jpg 720w, assets/img/demo-wizytowka.jpg 1440w" sizes="(max-width:1040px) 92vw, 380px" width="1440" height="900" loading="lazy" alt="Przykładowa strona-wizytówka barbera Ostrze Zamkowe"></div>
+        <div class="demo-body"><span class="kind">Barber, Lublin</span><h3>Ostrze Zamkowe</h3><p class="demo-price">Strona-wizytówka · 500 zł</p><p>Jedna strona z&nbsp;cennikiem, zespołem, galerią, godzinami z&nbsp;informacją „otwarte teraz”, mapą i&nbsp;formularzem.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
+      </a>
+      <a class="demo-card rv" href="https://trojanowsky.github.io/demo-strona-firmowa/" target="_blank" rel="noopener">
+        <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><b>trojanowsky.github.io/demo-strona-firmowa</b></div><img src="assets/img/demo-firmowa-720.jpg" srcset="assets/img/demo-firmowa-720.jpg 720w, assets/img/demo-firmowa.jpg 1440w" sizes="(max-width:1040px) 92vw, 380px" width="1440" height="900" loading="lazy" alt="Przykładowa strona firmowa stolarni Pracownia Słój"></div>
+        <div class="demo-body"><span class="kind">Stolarnia, Lublin</span><h3>Pracownia Słój</h3><p class="demo-price">Strona firmowa · 1 000 zł</p><p>Siedem podstron: oferta z&nbsp;cenami, realizacje z&nbsp;galerią i&nbsp;filtrami, opinie, częste pytania i&nbsp;kontakt z&nbsp;mapą.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
+      </a>
+      <a class="demo-card rv" href="https://trojanowsky.github.io/demo-chatbot/" target="_blank" rel="noopener">
+        <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><b>trojanowsky.github.io/demo-chatbot</b></div><img src="assets/img/demo-chatbot-720.jpg" srcset="assets/img/demo-chatbot-720.jpg 720w, assets/img/demo-chatbot.jpg 1440w" sizes="(max-width:1040px) 92vw, 380px" width="1440" height="900" loading="lazy" alt="Przykładowa strona bistro Szczawik z otwartym czatem asystenta AI"></div>
+        <div class="demo-body"><span class="kind">Bistro, Lublin</span><h3>Bistro Szczawik</h3><p class="demo-price">Chatbot AI · 690 zł + 49 zł/mies.</p><p>Asystent w&nbsp;rogu strony odpowiada o&nbsp;godzinach, karcie i&nbsp;alergenach i&nbsp;rezerwuje stolik w&nbsp;czacie. Od pierwszej wiadomości mówi, że&nbsp;jest AI.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="aplikacje" aria-labelledby="h-apps">
   <div class="wrap">
     <div class="head">
       <p class="label">Aplikacje</p>
@@ -548,13 +591,13 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
         <h3>Strona-wizytówka</h3>
         <div class="price">500<small>zł</small></div>
         <p>Jedna strona, na&nbsp;której klient od&nbsp;razu znajdzie to, czego szuka.</p>
-        <ul><li>Kim jesteś, co robisz, cennik</li><li>Telefon, mapa i&nbsp;formularz</li><li>Dobrze działa na&nbsp;telefonie</li><li>Widoczna w&nbsp;Google</li></ul>
+        <ul><li>Kim jesteś, co robisz, cennik</li><li>Telefon, mapa i&nbsp;formularz</li><li>Dobrze działa na&nbsp;telefonie</li><li>Widoczna w&nbsp;Google</li><li><a href="https://trojanowsky.github.io/demo-wizytowka/" target="_blank" rel="noopener">Zobacz przykład ↗</a></li></ul>
       </article>
       <article class="plan">
         <h3>Strona firmowa</h3>
         <div class="price">1 000<small>zł</small></div>
         <p>Pełna strona dla&nbsp;firmy, która ma więcej do&nbsp;pokazania.</p>
-        <ul><li>Do 7 podstron: oferta, realizacje, o&nbsp;nas</li><li>Sam zmieniasz zdjęcia i&nbsp;treści</li><li>Ustawiona pod wyszukiwanie w&nbsp;Google</li><li>Dobrze działa na&nbsp;telefonie</li></ul>
+        <ul><li>Do 7 podstron: oferta, realizacje, o&nbsp;nas</li><li>Sam zmieniasz zdjęcia i&nbsp;treści</li><li>Ustawiona pod wyszukiwanie w&nbsp;Google</li><li>Dobrze działa na&nbsp;telefonie</li><li><a href="https://trojanowsky.github.io/demo-strona-firmowa/" target="_blank" rel="noopener">Zobacz przykład ↗</a></li></ul>
       </article>
       <article class="plan dark">
         <h3>Strona 3D</h3>
@@ -571,7 +614,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
       <div class="row"><div><h3>Prowadzenie social mediów</h3><p>Facebook i&nbsp;Instagram: plan, posty, grafiki i&nbsp;odpowiedzi na&nbsp;komentarze.</p></div><div class="amt">490 zł<small>miesięcznie</small></div></div>
       <div class="row"><div><h3>Wizytówka Google</h3><p>Uzupełniony profil w&nbsp;Mapach Google: zdjęcia, godziny, kategorie i&nbsp;pierwsze posty.</p></div><div class="amt">199 zł<small>jednorazowo</small></div></div>
       <div class="row"><div><h3>Rezerwacje online</h3><p>Kalendarz na&nbsp;stronie. Klient sam wybiera termin i&nbsp;dostaje przypomnienie mailem.</p></div><div class="amt">390 zł<small>jednorazowo</small></div></div>
-      <div class="row"><div><h3>Chatbot AI na&nbsp;stronę</h3><p>Odpowiada klientom o&nbsp;godziny, ceny i&nbsp;dojazd, także w&nbsp;nocy. Zawsze mówi, że&nbsp;jest asystentem AI.</p></div><div class="amt">690 zł<small>+ 49 zł miesięcznie</small></div></div>
+      <div class="row"><div><h3>Chatbot AI na&nbsp;stronę</h3><p>Odpowiada klientom o&nbsp;godziny, ceny i&nbsp;dojazd, także w&nbsp;nocy. Zawsze mówi, że&nbsp;jest asystentem AI. <a href="https://trojanowsky.github.io/demo-chatbot/" target="_blank" rel="noopener">Zobacz demo ↗</a></p></div><div class="amt">690 zł<small>+ 49 zł miesięcznie</small></div></div>
       <div class="row"><div><h3>Aplikacja lojalnościowa</h3><p>Pieczątki i&nbsp;punkty w&nbsp;telefonie klienta, bez&nbsp;instalowania ze&nbsp;sklepu. Panel dla&nbsp;firmy.</p></div><div class="amt">1 990 zł<small>+ 49 zł miesięcznie</small></div></div>
       <div class="row"><div><h3>Opieka nad stroną</h3><p>Aktualizacje, kopie zapasowe i&nbsp;drobne zmiany, kiedy ich potrzebujesz.</p></div><div class="amt">49 zł<small>miesięcznie</small></div></div>
     </div>
