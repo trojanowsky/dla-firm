@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Strony internetowe Lublin, aplikacje i filmy dla firm | Mikołaj Trojanowski</title>
-<meta name="description" content="Strony internetowe dla firm z Lublina od 500 zł, aplikacje mobilne, strony 3D oraz krótkie filmy na TikToka, Instagrama i YouTube. Płacisz po obejrzeniu gotowego projektu, z fakturą.">
+<title>Strony internetowe, aplikacje i filmy dla firm | Mikołaj Trojanowski</title>
+<meta name="description" content="Strony internetowe dla firm od 500 zł, aplikacje mobilne, strony 3D, prowadzenie social mediów oraz krótkie filmy na TikToka, Instagrama i YouTube. Płacisz po obejrzeniu gotowego projektu, z fakturą.">
 <link rel="canonical" href="https://trojanowsky.github.io/dla-firm/">
 <meta name="theme-color" content="#F5F3EE">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:title" content="Strony, aplikacje i filmy dla firm z Lublina">
+<meta property="og:title" content="Strony, aplikacje i filmy dla firm">
 <meta property="og:description" content="Strona-wizytówka od 500 zł, aplikacje mobilne, strony 3D i filmy na TikToka, Instagrama i YouTube.">
 <meta property="og:url" content="https://trojanowsky.github.io/dla-firm/">
 <meta property="og:image" content="https://trojanowsky.github.io/dla-firm/assets/img/og.jpg">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="assets/fonts.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"ProfessionalService","@id":"https://trojanowsky.github.io/dla-firm/#firma","name":"Mikołaj Trojanowski — strony, aplikacje i filmy dla firm","url":"https://trojanowsky.github.io/dla-firm/","image":"https://trojanowsky.github.io/dla-firm/assets/img/og.jpg","email":"trojanowskyyyy@gmail.com","founder":{"@type":"Person","name":"Mikołaj Trojanowski"},"address":{"@type":"PostalAddress","addressLocality":"Lublin","addressRegion":"lubelskie","addressCountry":"PL"},"areaServed":[{"@type":"City","name":"Lublin"},{"@type":"City","name":"Radom"},{"@type":"Country","name":"Polska"}],"priceRange":"49–2000 zł","knowsAbout":["strony internetowe","strony internetowe Lublin","aplikacje mobilne","filmy dla firm","filmy na TikToka i Instagrama","wizytówka Google","rezerwacje online","strony 3D"],
+{"@type":"ProfessionalService","@id":"https://trojanowsky.github.io/dla-firm/#firma","name":"Mikołaj Trojanowski — strony, aplikacje i filmy dla firm","url":"https://trojanowsky.github.io/dla-firm/","image":"https://trojanowsky.github.io/dla-firm/assets/img/og.jpg","email":"trojanowskyyyy@gmail.com","founder":{"@type":"Person","name":"Mikołaj Trojanowski"},"address":{"@type":"PostalAddress","addressLocality":"Lublin","addressRegion":"lubelskie","addressCountry":"PL"},"areaServed":{"@type":"Country","name":"Polska"},"priceRange":"49–2000 zł","knowsAbout":["strony internetowe","prowadzenie social mediów","aplikacje mobilne","filmy dla firm","filmy na TikToka i Instagrama","wizytówka Google","rezerwacje online","strony 3D"],
 "hasOfferCatalog":{"@type":"OfferCatalog","name":"Usługi i ceny startowe","itemListElement":[
 {"@type":"Offer","price":"500","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Strona-wizytówka"}},
 {"@type":"Offer","price":"1000","priceCurrency":"PLN","itemOffered":{"@type":"Service","name":"Strona firmowa"}},
@@ -41,7 +41,7 @@
 {"@type":"Question","name":"Nie mam zdjęć ani tekstów. Co wtedy?","acceptedAnswer":{"@type":"Answer","text":"Teksty napiszę po krótkiej rozmowie z Tobą. Zdjęcia możesz zrobić telefonem, a ja podpowiem jak. Możemy też użyć legalnych zdjęć z banków zdjęć."}},
 {"@type":"Question","name":"Czy strona będzie widoczna w Google?","acceptedAnswer":{"@type":"Answer","text":"Tak. Ustawiam ją tak, żeby Google dobrze ją rozumiał, i łączę ją z wizytówką Google w Mapach. Pierwszego miejsca w wynikach nikt uczciwy nie gwarantuje."}},
 {"@type":"Question","name":"Ile kosztuje domena i serwer?","acceptedAnswer":{"@type":"Answer","text":"Adres strony, na przykład twojafirma.pl, kupujesz na siebie, a ja pomagam to zrobić. Zwykle to kilkadziesiąt złotych rocznie. Serwer dobieram tak, żeby był tani albo darmowy."}},
-{"@type":"Question","name":"Czy pracujesz tylko w Lublinie?","acceptedAnswer":{"@type":"Answer","text":"Mieszkam w Lublinie, ale pracuję też z firmami z Radomia i z całej Polski. Wszystko da się załatwić przez telefon i e-mail."}}]}
+{"@type":"Question","name":"Czy pracujesz z firmami z całej Polski?","acceptedAnswer":{"@type":"Answer","text":"Tak. Wszystko da się załatwić przez telefon i e-mail, a gotowy projekt oglądasz na swoim telefonie."}}]}
 ]}
 </script>
 <style>
@@ -198,6 +198,16 @@ dialog img{max-height:88vh;max-width:92vw;width:auto;border-radius:12px}
 .posts-section{background:var(--paper-2)}
 .posts{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .posts img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.case+.case{margin-top:20px}
+.case-wide{grid-template-columns:minmax(0,1fr);gap:28px}
+.case-wide .case-info>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 48px;align-items:end}
+.case-wide .case-info p{max-width:62ch;margin:0}
+.pan{display:flex;overflow-x:auto;border-radius:10px;scrollbar-width:thin}
+.pan button{flex:1 0 148px;padding:0;display:block}
+.pan img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.soc{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;font-size:15px;font-weight:500}
+.soc a{text-underline-offset:4px;padding:6px 0}
+.app-info .links,.case-info .links{display:flex;flex-wrap:wrap;gap:12px 20px}
 .posts-note{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:20px;font-size:14px;color:var(--ink-3)}
 
 /* pricing */
@@ -326,6 +336,9 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   .posts{grid-template-columns:repeat(2,1fr)}
   .posts button:nth-child(n+9){display:none}
   .case{padding:24px 20px}
+  .case-wide .case-info>div{grid-template-columns:1fr;justify-items:start}
+  .posts-section .row{grid-template-columns:1fr;gap:8px}
+  .soc{justify-content:flex-start}
   .case-reels .reel{width:140px}
   .arrows{display:none}
   .row2{grid-template-columns:1fr}
@@ -338,7 +351,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
 
 <header id="top">
   <div class="wrap nav">
-    <a class="brand" href="#top">Mikołaj Trojanowski<small>Strony, aplikacje i&nbsp;filmy, Lublin</small></a>
+    <a class="brand" href="#top">Mikołaj Trojanowski<small>Strony, aplikacje i&nbsp;filmy dla&nbsp;firm</small></a>
     <ul>
       <li><a href="#strony">Strony</a></li>
       <li><a href="#aplikacje">Aplikacje</a></li>
@@ -355,10 +368,10 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
 <section class="hero">
   <div class="wrap hero-top">
     <div>
-      <h1>Strony internetowe, aplikacje i&nbsp;filmy dla&nbsp;firm z&nbsp;Lublina</h1>
+      <h1>Strony internetowe, aplikacje i&nbsp;filmy dla&nbsp;firm</h1>
     </div>
     <div>
-      <p class="lead">Robię strony, które dobrze działają na&nbsp;telefonie i&nbsp;dają się znaleźć w&nbsp;Google, aplikacje mobilne oraz krótkie filmy na&nbsp;TikToka, Instagrama i&nbsp;YouTube.</p>
+      <p class="lead">Robię strony, które dobrze działają na&nbsp;telefonie i&nbsp;dają się znaleźć w&nbsp;Google, aplikacje mobilne i&nbsp;krótkie filmy. Prowadzę też profile na&nbsp;Instagramie, TikToku i&nbsp;Facebooku.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#kontakt">Napisz do&nbsp;mnie
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -369,19 +382,19 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   <div class="wrap" style="margin-top:clamp(48px,6vw,72px)">
     <div class="stats">
       <div><b>1,2 mln</b><span>wyświetleń jednego mojego filmu na&nbsp;YouTube</span></div>
-      <div><b>4 aplikacje</b><span>na telefon, dwie zatwierdzone przez Apple</span></div>
+      <div><b>4 aplikacje</b><span>na telefon, patus już w&nbsp;App Store i&nbsp;Google Play</span></div>
       <div><b>3 strony 3D</b><span>przewijane sceny, które działają w&nbsp;przeglądarce</span></div>
       <div><b>od 500 zł</b><span>za stronę-wizytówkę, płatność po&nbsp;obejrzeniu</span></div>
     </div>
   </div>
   <div class="marquee" aria-hidden="true">
     <div class="track">
-      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-2.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-kanary.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/myslu-1.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
-      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-2.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-kanary.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/myslu-1.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
+      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-babcia.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-gra.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/myslu-1.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
+      <img class="app" src="assets/app/patus-1.jpg" alt=""><img src="assets/post/bananek-1.jpg" alt=""><img src="assets/film/wycieraczki.jpg" alt=""><img class="app" src="assets/app/myslu-1.jpg" alt=""><img src="assets/post/patus-babcia.jpg" alt=""><img class="app" src="assets/app/bananek-2.jpg" alt=""><img src="assets/film/patus-gra.jpg" alt=""><img class="app" src="assets/app/coo-1.jpg" alt=""><img src="assets/post/bananek-4.jpg" alt=""><img class="app" src="assets/app/patus-3.jpg" alt=""><img src="assets/film/catdrop.jpg" alt=""><img src="assets/post/myslu-1.jpg" alt=""><img class="app" src="assets/app/myslu-5.jpg" alt="">
     </div>
     <div class="track rev">
-      <img src="assets/post/patus-1.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img class="app" src="assets/app/patus-2.jpg" alt=""><img src="assets/film/myslu-sos.jpg" alt=""><img src="assets/post/patus-10.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/myslu-3.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-4.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
-      <img src="assets/post/patus-1.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img class="app" src="assets/app/patus-2.jpg" alt=""><img src="assets/film/myslu-sos.jpg" alt=""><img src="assets/post/patus-10.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/myslu-3.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-4.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
+      <img src="assets/post/patus-premiera.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img src="assets/film/myslu-sos.jpg" alt=""><img src="assets/post/patus-sprint.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/myslu-3.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-klucze.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
+      <img src="assets/post/patus-premiera.jpg" alt=""><img src="assets/film/czajnik.jpg" alt=""><img class="app" src="assets/app/bananek-1.jpg" alt=""><img src="assets/post/bananek-15.jpg" alt=""><img src="assets/film/myslu-sos.jpg" alt=""><img src="assets/post/patus-sprint.jpg" alt=""><img class="app" src="assets/app/myslu-3.jpg" alt=""><img src="assets/post/myslu-3.jpg" alt=""><img src="assets/film/choinka.jpg" alt=""><img class="app" src="assets/app/bananek-3.jpg" alt=""><img src="assets/post/patus-klucze.jpg" alt=""><img src="assets/film/ai-job.jpg" alt="">
     </div>
   </div>
 </section>
@@ -398,15 +411,15 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
     <div class="demo-grid">
       <a class="demo-card rv" href="https://trojanowsky.github.io/demo-wizytowka/" target="_blank" rel="noopener">
         <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><b>trojanowsky.github.io/demo-wizytowka</b></div><img src="assets/img/demo-wizytowka-720.jpg" srcset="assets/img/demo-wizytowka-720.jpg 720w, assets/img/demo-wizytowka.jpg 1440w" sizes="(max-width:1040px) 92vw, 380px" width="1440" height="900" loading="lazy" alt="Przykładowa strona-wizytówka barbera Ostrze Zamkowe"></div>
-        <div class="demo-body"><span class="kind">Barber, Lublin</span><h3>Ostrze Zamkowe</h3><p class="demo-price">Strona-wizytówka · 500 zł</p><p>Jedna strona z&nbsp;cennikiem, zespołem, galerią, godzinami z&nbsp;informacją „otwarte teraz”, mapą i&nbsp;formularzem.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
+        <div class="demo-body"><span class="kind">Barber</span><h3>Ostrze Zamkowe</h3><p class="demo-price">Strona-wizytówka · 500 zł</p><p>Jedna strona z&nbsp;cennikiem, zespołem, galerią, godzinami z&nbsp;informacją „otwarte teraz”, mapą i&nbsp;formularzem.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
       </a>
       <a class="demo-card rv" href="https://trojanowsky.github.io/demo-strona-firmowa/" target="_blank" rel="noopener">
         <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><b>trojanowsky.github.io/demo-strona-firmowa</b></div><img src="assets/img/demo-firmowa-720.jpg" srcset="assets/img/demo-firmowa-720.jpg 720w, assets/img/demo-firmowa.jpg 1440w" sizes="(max-width:1040px) 92vw, 380px" width="1440" height="900" loading="lazy" alt="Przykładowa strona firmowa stolarni Pracownia Słój"></div>
-        <div class="demo-body"><span class="kind">Stolarnia, Lublin</span><h3>Pracownia Słój</h3><p class="demo-price">Strona firmowa · 1 000 zł</p><p>Siedem podstron: oferta z&nbsp;cenami, realizacje z&nbsp;galerią i&nbsp;filtrami, opinie, częste pytania i&nbsp;kontakt z&nbsp;mapą.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
+        <div class="demo-body"><span class="kind">Stolarnia</span><h3>Pracownia Słój</h3><p class="demo-price">Strona firmowa · 1 000 zł</p><p>Siedem podstron: oferta z&nbsp;cenami, realizacje z&nbsp;galerią i&nbsp;filtrami, opinie, częste pytania i&nbsp;kontakt z&nbsp;mapą.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
       </a>
       <a class="demo-card rv" href="https://trojanowsky.github.io/demo-chatbot/" target="_blank" rel="noopener">
         <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><b>trojanowsky.github.io/demo-chatbot</b></div><img src="assets/img/demo-chatbot-720.jpg" srcset="assets/img/demo-chatbot-720.jpg 720w, assets/img/demo-chatbot.jpg 1440w" sizes="(max-width:1040px) 92vw, 380px" width="1440" height="900" loading="lazy" alt="Przykładowa strona bistro Szczawik z otwartym czatem asystenta AI"></div>
-        <div class="demo-body"><span class="kind">Bistro, Lublin</span><h3>Bistro Szczawik</h3><p class="demo-price">Chatbot AI · 690 zł + 49 zł/mies.</p><p>Asystent w&nbsp;rogu strony odpowiada o&nbsp;godzinach, karcie i&nbsp;alergenach i&nbsp;rezerwuje stolik w&nbsp;czacie. Od pierwszej wiadomości mówi, że&nbsp;jest AI.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
+        <div class="demo-body"><span class="kind">Bistro</span><h3>Bistro Szczawik</h3><p class="demo-price">Chatbot AI · 690 zł + 49 zł/mies.</p><p>Asystent w&nbsp;rogu strony odpowiada o&nbsp;godzinach, karcie i&nbsp;alergenach i&nbsp;rezerwuje stolik w&nbsp;czacie. Od pierwszej wiadomości mówi, że&nbsp;jest AI.</p><span class="demo-note">Przykładowa realizacja, firma fikcyjna</span><span class="btn btn-ghost">Zobacz demo ↗</span></div>
       </a>
     </div>
   </div>
@@ -429,9 +442,9 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
     </div>
     <div class="panel app-panel" role="tabpanel" id="app-patus" aria-labelledby="t-patus">
       <div class="app-info"><span class="kind">Aplikacja miejska</span><h3>patus</h3>
-        <p>Mapa dzielnicy na&nbsp;żywo: wydarzenia, kontrole biletów, odjazdy z&nbsp;przystanków i&nbsp;miejsca w&nbsp;okolicy, do&nbsp;tego gry i&nbsp;rangi dla&nbsp;mieszkańców.</p>
-        <span class="status">Zatwierdzona przez Apple</span><br><a class="arrow" href="https://patusapp.pl/" target="_blank" rel="noopener">patusapp.pl ↗</a></div>
-      <div class="screens-wrap"><div class="arrows"><button data-scroll-prev aria-label="Poprzednie ekrany"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button><button data-scroll-next aria-label="Następne ekrany"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button></div><div class="screens"><img src="assets/app/patus-1.jpg" width="440" height="954" loading="lazy" alt="patus: mapa dzielnicy"><img src="assets/app/patus-2.jpg" width="440" height="954" loading="lazy" alt="patus: zgłoszenie kontroli biletów"><img src="assets/app/patus-3.jpg" width="440" height="954" loading="lazy" alt="patus: odjazdy z przystanku"><img src="assets/app/patus-4.jpg" width="440" height="954" loading="lazy" alt="patus: miejsca w okolicy"><img src="assets/app/patus-5.jpg" width="440" height="954" loading="lazy" alt="patus: wydarzenia"><img src="assets/app/patus-6.jpg" width="440" height="954" loading="lazy" alt="patus: gry"><img src="assets/app/patus-7.jpg" width="440" height="954" loading="lazy" alt="patus: rangi"></div></div>
+        <p>Mapa dzielnicy na&nbsp;żywo: wydarzenia, utrudnienia, odjazdy z&nbsp;przystanków w&nbsp;7&nbsp;miastach i&nbsp;miejsca z&nbsp;ocenami, do&nbsp;tego 11&nbsp;gier ze&nbsp;znajomymi. Obok aplikacji powstała też gra 3D w&nbsp;przeglądarce.</p>
+        <span class="status">Do pobrania od&nbsp;grudnia 2026</span><div class="links"><a class="arrow" href="https://apps.apple.com/pl/app/patus/id6843839162" target="_blank" rel="noopener">App Store ↗</a><a class="arrow" href="https://play.google.com/store/apps/details?id=pl.patus.app" target="_blank" rel="noopener">Google Play ↗</a><a class="arrow" href="https://patusapp.pl/" target="_blank" rel="noopener">patusapp.pl ↗</a></div></div>
+      <div class="screens-wrap"><div class="arrows"><button data-scroll-prev aria-label="Poprzednie ekrany"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button><button data-scroll-next aria-label="Następne ekrany"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button></div><div class="screens"><img src="assets/app/patus-1.jpg" width="440" height="954" loading="lazy" alt="patus: mapa dzielnicy"><img src="assets/app/patus-3.jpg" width="440" height="954" loading="lazy" alt="patus: odjazdy z przystanku"><img src="assets/app/patus-4.jpg" width="440" height="954" loading="lazy" alt="patus: miejsca w okolicy"><img src="assets/app/patus-5.jpg" width="440" height="954" loading="lazy" alt="patus: wydarzenia"><img src="assets/app/patus-6.jpg" width="440" height="954" loading="lazy" alt="patus: gry"><img src="assets/app/patus-7.jpg" width="440" height="954" loading="lazy" alt="patus: rangi"></div></div>
     </div>
     <div class="panel app-panel" role="tabpanel" id="app-bananek" aria-labelledby="t-bananek" hidden>
       <div class="app-info"><span class="kind">Drobne zlecenia od&nbsp;sąsiadów</span><h3>Bananek</h3>
@@ -470,11 +483,14 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
     </div>
     <div class="arrows"><button data-scroll="reels" data-dir="-1" aria-label="Poprzednie filmy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button><button data-scroll="reels" data-dir="1" aria-label="Następne filmy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button></div>
     <div class="reels" id="reels">
-      <button class="reel" data-src="assets/film/patus-kanary.mp4" data-title="Reklama aplikacji patus"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/patus-kanary.jpg"><source src="assets/film/patus-kanary-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Reklama aplikacji patus</span><small>po polsku, z&nbsp;lektorem</small></button>
+      <button class="reel" data-src="assets/film/patus-premiera.mp4" data-title="Film na premierę aplikacji patus"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/patus-premiera.jpg"><source src="assets/film/patus-premiera-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Premiera aplikacji patus</span><small>po polsku, z&nbsp;lektorem</small></button>
+      <button class="reel" data-src="assets/film/butelka.mp4" data-title="StepByStepClips: z butelki w kurtkę"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/butelka.jpg"><source src="assets/film/butelka-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Jak butelka staje się kurtką</span><small>StepByStepClips, 3D</small></button>
       <button class="reel" data-src="assets/film/wycieraczki.mp4" data-title="StepByStepClips: wycieraczki"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/wycieraczki.jpg"><source src="assets/film/wycieraczki-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Wycieraczki przed śnieżycą</span><small>StepByStepClips, 3D</small></button>
-      <button class="reel" data-src="assets/film/patus-profesor.mp4" data-title="Reklama patusa: Profesor Gołąb"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/patus-profesor.jpg"><source src="assets/film/patus-profesor-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Profesor Gołąb tłumaczy mapę</span><small>reklama aplikacji patus</small></button>
+      <button class="reel" data-src="assets/film/patus-gra.mp4" data-title="Rolka o grze Osiedle 3D"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/patus-gra.jpg"><source src="assets/film/patus-gra-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Rolka o&nbsp;grze Osiedle 3D</span><small>nagrania z&nbsp;gry i&nbsp;animacja</small></button>
+      <button class="reel" data-src="assets/film/korek.mp4" data-title="StepByStepClips: korek od szampana"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/korek.jpg"><source src="assets/film/korek-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Jak otworzyć szampana</span><small>StepByStepClips, 3D</small></button>
       <button class="reel" data-src="assets/film/czajnik.mp4" data-title="StepByStepClips: czajnik"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/czajnik.jpg"><source src="assets/film/czajnik-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Czajnik na&nbsp;zamarzniętą szybę</span><small>StepByStepClips, 3D</small></button>
       <button class="reel" data-src="assets/film/catdrop.mp4" data-title="Animacja 2D i 3D"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/catdrop.jpg"><source src="assets/film/catdrop-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Operacja „spadające koty”</span><small>historia w&nbsp;minutę, 2D i&nbsp;3D</small></button>
+      <button class="reel" data-src="assets/film/mikolaj.mp4" data-title="StepByStepClips: Święty Mikołaj"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/mikolaj.jpg"><source src="assets/film/mikolaj-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Jak Mikołaj zdąża z&nbsp;prezentami</span><small>StepByStepClips, 3D</small></button>
       <button class="reel" data-src="assets/film/choinka.mp4" data-title="StepByStepClips: choinka"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/choinka.jpg"><source src="assets/film/choinka-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Choinka</span><small>StepByStepClips, 3D</small></button>
       <button class="reel" data-src="assets/film/emu.mp4" data-title="Wojna z emu"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/emu.jpg"><source src="assets/film/emu-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Wojna z&nbsp;emu</span><small>historia w&nbsp;minutę, 2D i&nbsp;3D</small></button>
       <button class="reel" data-src="assets/film/ai-job.mp4" data-title="Seria „What if”"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/ai-job.jpg"><source src="assets/film/ai-job-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Co jeśli AI zabierze Ci pracę?</span><small>seria animacji „What if”</small></button>
@@ -531,8 +547,19 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
       <p class="label">Social media</p>
       <div>
         <h2 id="h-posts" class="rv">Prowadzę profile w&nbsp;social mediach</h2>
-        <p class="lead">Plan publikacji, rolki, karuzele, relacje i&nbsp;odpowiedzi na&nbsp;komentarze. Wszystko w&nbsp;jednym stylu, z&nbsp;kolorami i&nbsp;charakterem marki.</p>
+        <p class="lead">Zakładam profile, układam plan, robię rolki, karuzele i&nbsp;relacje, publikuję. Każda marka ma swój styl, kolory i&nbsp;sposób mówienia.</p>
       </div>
+    </div>
+    <div class="case case-wide rv">
+      <div class="case-info">
+        <span class="kind">Premiera w&nbsp;grudniu 2026</span>
+        <h3>patus</h3>
+        <div>
+          <p>Profile aplikacji miejskiej na&nbsp;Instagramie, TikToku i&nbsp;Facebooku, od&nbsp;zera do&nbsp;premiery. Własny bohater, gołąb z&nbsp;osiedla, film na&nbsp;start, karuzele, memy i&nbsp;rolka o&nbsp;grze. Plan postów jest gotowy do&nbsp;początku lutego.</p>
+          <div class="links"><a class="arrow" href="https://www.instagram.com/patus.apka/" target="_blank" rel="noopener">Instagram ↗</a><a class="arrow" href="https://www.tiktok.com/@patusapp" target="_blank" rel="noopener">TikTok ↗</a><a class="arrow" href="https://www.facebook.com/profile.php?id=61597073440573" target="_blank" rel="noopener">Facebook ↗</a></div>
+        </div>
+      </div>
+      <div class="pan" tabindex="0" role="group" aria-label="Karuzela patus, siedem slajdów w jednym obrazie"><button data-img="assets/post/patus-pan-1.jpg" aria-label="Powiększ: Karuzela patus: co jest w aplikacji"><img src="assets/post/patus-pan-1.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: co jest w aplikacji"></button><button data-img="assets/post/patus-pan-2.jpg" aria-label="Powiększ: Karuzela patus: mapa dzielnicy na żywo"><img src="assets/post/patus-pan-2.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: mapa dzielnicy na żywo"></button><button data-img="assets/post/patus-pan-3.jpg" aria-label="Powiększ: Karuzela patus: odjazdy w 7 miastach"><img src="assets/post/patus-pan-3.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: odjazdy w 7 miastach"></button><button data-img="assets/post/patus-pan-4.jpg" aria-label="Powiększ: Karuzela patus: wydarzenia za rogiem"><img src="assets/post/patus-pan-4.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: wydarzenia za rogiem"></button><button data-img="assets/post/patus-pan-5.jpg" aria-label="Powiększ: Karuzela patus: 11 gier"><img src="assets/post/patus-pan-5.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: 11 gier"></button><button data-img="assets/post/patus-pan-6.jpg" aria-label="Powiększ: Karuzela patus: miejsca z ocenami"><img src="assets/post/patus-pan-6.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: miejsca z ocenami"></button><button data-img="assets/post/patus-pan-7.jpg" aria-label="Powiększ: Karuzela patus: rangi"><img src="assets/post/patus-pan-7.jpg" width="400" height="500" loading="lazy" alt="Karuzela patus: rangi"></button></div>
     </div>
     <div class="case rv">
       <div class="case-info">
@@ -540,7 +567,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
         <h3>Myślę o&nbsp;Tobie</h3>
         <p>Profile aplikacji dla&nbsp;seniora i&nbsp;rodziny na&nbsp;Instagramie, Facebooku i&nbsp;TikToku. Co tydzień nowe rolki, karuzele i&nbsp;relacje według planu publikacji.</p>
         <ul><li><b>Rolki</b> pionowe filmy z&nbsp;prawdziwymi ekranami aplikacji</li><li><b>Karuzele</b> krok po&nbsp;kroku, jak działa aplikacja</li><li><b>Relacje</b> ankiety, pytania i&nbsp;zapowiedzi</li></ul>
-        <a class="arrow" href="https://www.instagram.com/mysleotobie.pl/" target="_blank" rel="noopener">@mysleotobie.pl na&nbsp;Instagramie ↗</a>
+        <a class="arrow" href="https://www.instagram.com/mysleotobie.apka/" target="_blank" rel="noopener">@mysleotobie.apka na&nbsp;Instagramie ↗</a>
       </div>
       <div class="case-reels">
         <button class="reel" data-src="assets/film/myslu-spot.mp4" data-title="Myślę o Tobie: spot"><div class="v"><video class="auto" muted loop playsinline preload="none" poster="assets/film/myslu-spot.jpg"><source src="assets/film/myslu-spot-p.mp4" type="video/mp4"></video><i class="play"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1l11 6-11 6z"/></svg></i></div><span>Spot na&nbsp;start profilu</span></button>
@@ -553,25 +580,32 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
     <p class="group">Posty i&nbsp;karuzele</p>
     <div class="posts rv">
       <button data-img="assets/post/myslu-1.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: co potrafi aplikacja"><img src="assets/post/myslu-1.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: co potrafi aplikacja"></button>
-      <button data-img="assets/post/patus-1.jpg" aria-label="Powiększ: Post patus: co się kroi na dzielni"><img src="assets/post/patus-1.jpg" width="400" height="500" loading="lazy" alt="Post patus: co się kroi na dzielni"></button>
+      <button data-img="assets/post/patus-premiera.jpg" aria-label="Powiększ: Post patus: premiera aplikacji"><img src="assets/post/patus-premiera.jpg" width="400" height="500" loading="lazy" alt="Post patus: premiera aplikacji"></button>
       <button data-img="assets/post/bananek-1.jpg" aria-label="Powiększ: Post Bananek: drobne sprawy załatwione"><img src="assets/post/bananek-1.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: drobne sprawy załatwione"></button>
       <button data-img="assets/post/myslu-2.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: plan leków"><img src="assets/post/myslu-2.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: plan leków"></button>
-      <button data-img="assets/post/patus-2.jpg" aria-label="Powiększ: Post patus: ja tu wszystko widzę"><img src="assets/post/patus-2.jpg" width="400" height="500" loading="lazy" alt="Post patus: ja tu wszystko widzę"></button>
+      <button data-img="assets/post/patus-babcia.jpg" aria-label="Powiększ: Post patus: babcia już wie, teraz Ty też"><img src="assets/post/patus-babcia.jpg" width="400" height="500" loading="lazy" alt="Post patus: babcia już wie, teraz Ty też"></button>
       <button data-img="assets/post/bananek-4.jpg" aria-label="Powiększ: Post Bananek: worek pod drzwiami"><img src="assets/post/bananek-4.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: worek pod drzwiami"></button>
       <button data-img="assets/post/myslu-3.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: co widzi bliska osoba"><img src="assets/post/myslu-3.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: co widzi bliska osoba"></button>
-      <button data-img="assets/post/patus-7.jpg" aria-label="Powiększ: Post patus: zagadka o Lublinie"><img src="assets/post/patus-7.jpg" width="400" height="500" loading="lazy" alt="Post patus: zagadka o Lublinie"></button>
+      <button data-img="assets/post/patus-klucze.jpg" aria-label="Powiększ: Post patus: ktoś znalazł Twoje klucze"><img src="assets/post/patus-klucze.jpg" width="400" height="500" loading="lazy" alt="Post patus: ktoś znalazł Twoje klucze"></button>
       <button data-img="assets/post/bananek-8.jpg" aria-label="Powiększ: Post Bananek: rano auto bez śniegu"><img src="assets/post/bananek-8.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: rano auto bez śniegu"></button>
       <button data-img="assets/post/myslu-4.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: za zgodą seniora"><img src="assets/post/myslu-4.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: za zgodą seniora"></button>
-      <button data-img="assets/post/patus-8.jpg" aria-label="Powiększ: Post patus: co znaczą pinezki"><img src="assets/post/patus-8.jpg" width="400" height="500" loading="lazy" alt="Post patus: co znaczą pinezki"></button>
+      <button data-img="assets/post/patus-odjazdy.jpg" aria-label="Powiększ: Post patus: autobus za 5 minut"><img src="assets/post/patus-odjazdy.jpg" width="400" height="500" loading="lazy" alt="Post patus: autobus za 5 minut"></button>
       <button data-img="assets/post/bananek-9.jpg" aria-label="Powiększ: Post Bananek: pomoc dla mamy, taty, babci"><img src="assets/post/bananek-9.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: pomoc dla mamy, taty, babci"></button>
       <button data-img="assets/post/myslu-5.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: na ile dni starczy leków"><img src="assets/post/myslu-5.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: na ile dni starczy leków"></button>
-      <button data-img="assets/post/patus-10.jpg" aria-label="Powiększ: Post patus: jesteśmy w App Store"><img src="assets/post/patus-10.jpg" width="400" height="500" loading="lazy" alt="Post patus: jesteśmy w App Store"></button>
+      <button data-img="assets/post/patus-sprint.jpg" aria-label="Powiększ: Post patus: autobus za minutę"><img src="assets/post/patus-sprint.jpg" width="400" height="500" loading="lazy" alt="Post patus: autobus za minutę"></button>
       <button data-img="assets/post/bananek-11.jpg" aria-label="Powiększ: Post Bananek: zaufanie, które widać"><img src="assets/post/bananek-11.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: zaufanie, które widać"></button>
       <button data-img="assets/post/myslu-6.jpg" aria-label="Powiększ: Karuzela Myślę o Tobie: wizyty w jednym miejscu"><img src="assets/post/myslu-6.jpg" width="400" height="500" loading="lazy" alt="Karuzela Myślę o Tobie: wizyty w jednym miejscu"></button>
-      <button data-img="assets/post/patus-11.jpg" aria-label="Powiększ: Post patus: szacun dla ekipy"><img src="assets/post/patus-11.jpg" width="400" height="500" loading="lazy" alt="Post patus: szacun dla ekipy"></button>
+      <button data-img="assets/post/patus-budujesz.jpg" aria-label="Powiększ: Post patus: Ty budujesz patusa"><img src="assets/post/patus-budujesz.jpg" width="400" height="500" loading="lazy" alt="Post patus: Ty budujesz patusa"></button>
       <button data-img="assets/post/bananek-15.jpg" aria-label="Powiększ: Post Bananek: dorób na swoim osiedlu"><img src="assets/post/bananek-15.jpg" width="400" height="500" loading="lazy" alt="Post Bananek: dorób na swoim osiedlu"></button>
     </div>
     <div class="posts-note"><span>Serie dla&nbsp;Myślę o&nbsp;Tobie, patusa i&nbsp;Bananka.</span><span>Grafiki na&nbsp;posty: 8 miesięcznie za&nbsp;199 zł.</span></div>
+    <p class="group">Profile, które możesz obejrzeć</p>
+    <div class="rows rv">
+      <div class="row"><div><h3>patus</h3><p>Aplikacja miejska</p></div><div class="soc"><a href="https://www.instagram.com/patus.apka/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@patusapp" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61597073440573" target="_blank" rel="noopener">Facebook</a></div></div>
+      <div class="row"><div><h3>Myślę o&nbsp;Tobie</h3><p>Aplikacja dla&nbsp;seniora i&nbsp;rodziny</p></div><div class="soc"><a href="https://www.instagram.com/mysleotobie.apka/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@mysleotobie.pl" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61596242429954" target="_blank" rel="noopener">Facebook</a></div></div>
+      <div class="row"><div><h3>Bananek</h3><p>Drobne zlecenia w&nbsp;okolicy</p></div><div class="soc"><a href="https://www.instagram.com/bananek.apka/" target="_blank" rel="noopener">Instagram</a></div></div>
+      <div class="row"><div><h3>StepByStepClips</h3><p>Animacje 3D po&nbsp;angielsku, ponad 1,6 mln wyświetleń</p></div><div class="soc"><a href="https://www.youtube.com/@StepByStepClips" target="_blank" rel="noopener">YouTube</a></div></div>
+    </div>
   </div>
 </section>
 
@@ -670,7 +704,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
           <details><summary>Nie mam zdjęć ani tekstów. Co wtedy?</summary><p>Teksty napiszę po&nbsp;krótkiej rozmowie z&nbsp;Tobą. Zdjęcia możesz zrobić telefonem, a&nbsp;ja podpowiem jak. Możemy też użyć legalnych zdjęć z&nbsp;banków zdjęć.</p></details>
           <details><summary>Czy strona będzie widoczna w&nbsp;Google?</summary><p>Tak. Ustawiam ją tak, żeby Google dobrze ją rozumiał, i&nbsp;łączę ją z&nbsp;wizytówką Google w&nbsp;Mapach. Pierwszego miejsca w&nbsp;wynikach nikt uczciwy nie gwarantuje.</p></details>
           <details><summary>Ile kosztuje domena i&nbsp;serwer?</summary><p>Adres strony, na&nbsp;przykład twojafirma.pl, kupujesz na&nbsp;siebie, a&nbsp;ja pomagam to zrobić. Zwykle to kilkadziesiąt złotych rocznie. Serwer dobieram tak, żeby był tani albo darmowy.</p></details>
-          <details><summary>Czy pracujesz tylko w&nbsp;Lublinie?</summary><p>Mieszkam w&nbsp;Lublinie, ale pracuję też z&nbsp;firmami z&nbsp;Radomia i&nbsp;z&nbsp;całej Polski. Wszystko da się załatwić przez telefon i&nbsp;e-mail.</p></details>
+          <details><summary>Czy pracujesz z&nbsp;firmami z&nbsp;całej Polski?</summary><p>Tak. Wszystko da się załatwić przez telefon i&nbsp;e-mail, a&nbsp;gotowy projekt oglądasz na&nbsp;swoim telefonie.</p></details>
         </div>
       </div>
     </div>
@@ -685,7 +719,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
       <p class="lead">Wystarczy kilka zdań. Odpiszę z&nbsp;propozycją i&nbsp;ceną. Rozmowa i&nbsp;wycena są bezpłatne.</p>
       <div class="direct">
         <a href="mailto:trojanowskyyyy@gmail.com"><span>E-mail</span><b>trojanowskyyyy@gmail.com</b></a>
-        <div><span>Miejsce</span><b>Lublin, pracuję też zdalnie</b></div>
+        <div><span>Gdzie pracuję</span><b>Cała Polska, zdalnie</b></div>
       </div>
     </div>
     <form id="form" novalidate>
@@ -712,7 +746,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
           <option>Pakiet Lokal na topie (1 290 zł)</option>
         </select>
       </label>
-      <label>Wiadomość<textarea name="wiadomosc" placeholder="Np. mam szkołę jazdy w Lublinie i chcę, żeby kursanci mogli zapisywać się przez internet."></textarea></label>
+      <label>Wiadomość<textarea name="wiadomosc" placeholder="Np. mam szkołę jazdy i chcę, żeby kursanci mogli zapisywać się przez internet."></textarea></label>
       <button class="btn" type="submit">Napisz wiadomość</button>
       <p class="small">Przycisk otworzy Twoją pocztę z&nbsp;gotową wiadomością do&nbsp;mnie. Strona niczego nie zapisuje i&nbsp;nie używa ciasteczek.</p>
     </form>
@@ -722,7 +756,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Mikołaj Trojanowski. Strony internetowe, aplikacje i&nbsp;filmy dla&nbsp;firm, Lublin.</span>
+    <span>© 2026 Mikołaj Trojanowski. Strony internetowe, aplikacje i&nbsp;filmy dla&nbsp;firm.</span>
     <span>Bez ciasteczek i&nbsp;narzędzi śledzących.</span>
   </div>
 </footer>
@@ -786,7 +820,7 @@ dialog p{color:#D9D3C6;text-align:center;margin-top:12px;font-size:15px}
   document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){var el=document.getElementById(b.dataset.scroll);el.scrollBy({left:+b.dataset.dir*el.clientWidth*.8,behavior:'smooth'})})});
   document.querySelectorAll('[data-scroll-prev],[data-scroll-next]').forEach(function(b){b.addEventListener('click',function(){var el=b.closest('.screens-wrap').querySelector('.screens');el.scrollBy({left:(b.hasAttribute('data-scroll-next')?1:-1)*el.clientWidth*.8,behavior:'smooth'})})});
   // post lightbox
-  document.querySelectorAll('.posts button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.posts button,.pan button').forEach(function(b){b.addEventListener('click',function(){
     pv.hidden=true; pimg.hidden=false; pimg.src=b.dataset.img.replace('.jpg','-l.jpg'); pimg.alt=b.getAttribute('aria-label'); document.getElementById('player-title').textContent='';
     if(dlg.showModal){dlg.showModal()}else{dlg.setAttribute('open','')}
   })});
