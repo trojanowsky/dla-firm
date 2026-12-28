@@ -1,0 +1,7 @@
+Domy, dachy, ogrody, samochody, ludzie i większość mebli są liczone w kodzie (dom.js, ogrod.js, wnetrze.js).
+Tekstury makiety (tynk, cegła, kamień, dachówka, drewno, kostka, trawa) powstają z szumu w bryly.js.
+
+Modele i tekstury do wnętrz są wspólne z demem bloku: ../budynki-3d/meble/, licencja CC0 1.0.
+Pełna lista: ../budynki-3d/meble/ZRODLA.txt (Poly Haven, ambientCG).
+three.js: ../assets/vendor/, licencja MIT.
+Obrazki kadr.jpg, kadr-m.jpg, og.jpg i styl-*.jpg to zrzuty z tego dema.

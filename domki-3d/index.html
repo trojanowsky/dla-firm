@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Osiedle domów w 3D dla deweloperów | Mikołaj Trojanowski</title>
+<meta name="description" content="Osiedle domów w 3D na stronie: klient wybiera działkę, zmienia elewację, wchodzi do środka i na piętro, sprawdza słońce na tarasie. Działające demo dla deweloperów szeregówek, bliźniaków i domów wolnostojących.">
+<link rel="canonical" href="https://trojanowsky.github.io/dla-firm/domki-3d/">
+<meta name="theme-color" content="#F5F3EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Osiedle 3D, na którym klient wybiera dom">
+<meta property="og:description" content="Kliknij dom, zmień elewację, wejdź do salonu i na piętro. Działające demo dla deweloperów domów.">
+<meta property="og:url" content="https://trojanowsky.github.io/dla-firm/domki-3d/">
+<meta property="og:image" content="https://trojanowsky.github.io/dla-firm/domki-3d/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23F5F3EE' text-anchor='middle'%3EMT%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="styl.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Service","name":"Osiedle domów w 3D dla deweloperów","serviceType":"Strona internetowa z interaktywnym osiedlem 3D","areaServed":{"@type":"Country","name":"Polska"},"url":"https://trojanowsky.github.io/dla-firm/domki-3d/","provider":{"@type":"ProfessionalService","@id":"https://trojanowsky.github.io/dla-firm/#firma","name":"Mikołaj Trojanowski — strony, aplikacje i filmy dla firm","url":"https://trojanowsky.github.io/dla-firm/"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Strony, aplikacje i filmy dla firm","item":"https://trojanowsky.github.io/dla-firm/"},{"@type":"ListItem","position":2,"name":"Osiedle domów w 3D"}]}]}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="../">Mikołaj Trojanowski<small>Strony, aplikacje i&nbsp;filmy dla&nbsp;firm</small></a>
+    <ul>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#deweloperzy">Dla deweloperów</a></li>
+      <li><a href="#style">Style</a></li>
+      <li><a href="#start">Jak zacząć</a></li>
+      <li><a href="../budynki-3d/">Bloki w&nbsp;3D</a></li>
+      <li><a href="../">Cała oferta</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#kontakt">Napisz do&nbsp;mnie</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-top">
+    <h1>Pokaż osiedle, zanim staną domy</h1>
+    <div>
+      <p class="lead">Strona 3D dla deweloperów szeregówek, bliźniaków i&nbsp;domów wolnostojących. Klient wybiera działkę, zmienia elewację, wchodzi schodami na&nbsp;piętro i&nbsp;sprawdza, o&nbsp;której ma słońce na&nbsp;tarasie. W&nbsp;zwykłej przeglądarce, także na&nbsp;telefonie.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="#demo">Wypróbuj na osiedlu</a><a class="btn btn-ghost" href="../budynki-3d/">Zobacz demo bloku</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="demo" aria-labelledby="h-demo">
+  <div class="stage-in" id="stage">
+    <div class="stage-title">
+      <h2 id="h-demo">Wybierz dom i&nbsp;wejdź do&nbsp;środka</h2>
+      <p>Osiedle, domy i&nbsp;ceny są wymyślone.</p>
+    </div>
+    <picture><source media="(max-width:1040px)" srcset="kadr-m.jpg"><img class="poster" src="kadr.jpg" width="1440" height="824" alt="Makieta 3D osiedla domów szeregowych, bliźniaków i wolnostojących z ogrodami i stawem"></picture>
+    <canvas id="scene" aria-label="Osiedle domów w 3D. Przeciągnij, aby obrócić, kliknij dom, aby zobaczyć szczegóły. Te same domy są na planie i liście obok."></canvas>
+    <p class="loading" aria-hidden="true">Buduję osiedle…</p>
+    <p class="fallback">Ta przeglądarka nie pokazuje grafiki 3D. Plan osiedla, lista domów i&nbsp;rzuty działają normalnie.</p>
+    <div class="chips" id="chips" aria-hidden="true"></div>
+    <div class="tip" id="tip" hidden></div>
+    <svg class="puck" id="puck" aria-hidden="true"><polygon points=""/></svg>
+    <div class="walk" id="walk" hidden>
+      <div class="walk-top"><button type="button" id="walk-exit">← Wyjdź</button><p id="walk-room" role="status"></p><div class="walk-fin" id="walk-fin" role="group" aria-label="Wykończenie wnętrza"></div></div>
+      <p class="walk-hint" id="walk-hint"></p>
+      <div class="walk-side"><div class="walk-go2"><button type="button" id="walk-lvl">Idź na piętro</button><button type="button" id="walk-out">Do ogrodu</button></div><div id="walk-map"></div></div>
+      <div class="walk-pad"><button type="button" id="walk-down" aria-label="Przytrzymaj, aby zejść niżej"><i></i>niżej</button><button type="button" class="walk-go" id="walk-go" aria-label="Przytrzymaj, aby iść do przodu">↑</button><button type="button" id="walk-up" aria-label="Przytrzymaj, aby wznieść się wyżej"><i></i>wyżej</button></div>
+    </div>
+
+    <div class="lift" role="group" aria-label="Widok wybranego domu">
+      <button type="button" data-fl="2" aria-pressed="true">Cały dom</button>
+      <button type="button" data-fl="1" aria-pressed="false">Piętro</button>
+      <button type="button" data-fl="0" aria-pressed="false">Parter</button>
+    </div>
+
+    <div class="sunbar">
+      <div class="sunbar-top"><span>15&nbsp;maja, godz. <b id="clock">16:30</b></span><button type="button" id="play">▶ Cały dzień</button></div>
+      <input type="range" id="hour" min="5" max="22" step="0.1" value="16.6" aria-label="Godzina, o której świeci słońce">
+      <p class="share" id="share" hidden></p>
+      <div class="view-btns"><button type="button" data-rot="1" aria-label="Obróć w lewo">↺</button><button type="button" data-rot="-1" aria-label="Obróć w prawo">↻</button><button type="button" data-zoom="0.82" aria-label="Przybliż">+</button><button type="button" data-zoom="1.22" aria-label="Oddal">−</button></div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Domy">
+      <div id="list-view">
+        <div class="site-map" id="site-map"></div>
+        <div class="filters">
+          <div class="seg wrap-seg" role="group" aria-label="Typ domu"><button type="button" data-type="" aria-pressed="true">Wszystkie</button><button type="button" data-type="Szeregowy" aria-pressed="false">Szeregowe</button><button type="button" data-type="Bliźniak" aria-pressed="false">Bliźniaki</button><button type="button" data-type="Wolnostojący" aria-pressed="false">Wolnostojące</button><label class="check"><input type="checkbox" id="free"> Tylko wolne</label></div>
+          <div class="look"><p>Styl osiedla</p><div class="seg" role="group" aria-label="Styl osiedla"><button type="button" data-style="mix" aria-pressed="true">Różne</button><button type="button" data-style="0" aria-pressed="false">Stodoła</button><button type="button" data-style="1" aria-pressed="false">Kostka</button><button type="button" data-style="2" aria-pressed="false">Klasyczny</button></div></div>
+        </div>
+        <p class="count" id="count" role="status"></p>
+        <div id="rows"></div>
+      </div>
+      <div id="detail" hidden></div>
+    </aside>
+  </div>
+</section>
+
+<section id="deweloperzy" aria-labelledby="h-dev">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">Dla deweloperów domów</p>
+      <div>
+        <h2 id="h-dev">Przy domach klient pyta o&nbsp;więcej niż metraż</h2>
+        <p class="lead">Którą działkę wziąć, skąd świeci słońce, jak wygląda piętro i&nbsp;czy elewacja może być z&nbsp;cegły. Na&nbsp;takiej stronie sprawdza to sam, zanim zadzwoni do&nbsp;biura sprzedaży.</p>
+      </div>
+    </div>
+    <dl class="gives">
+      <div><dt>Plan osiedla</dt><dd>Plan, makieta i&nbsp;lista pokazują te same domy. Biuro zmienia status albo cenę w&nbsp;jednym miejscu, a&nbsp;klient od&nbsp;razu widzi, co jest wolne.</dd></div>
+      <div><dt>Działka i&nbsp;słońce</dt><dd>Przy każdym domu jest metraż działki i&nbsp;godziny, w&nbsp;których słońce świeci na&nbsp;taras. Cień własnego domu i&nbsp;sąsiadów jest policzony dla&nbsp;miejsca i&nbsp;daty.</dd></div>
+      <div><dt>Parter i&nbsp;piętro</dt><dd>Klient zdejmuje dach, ogląda obie kondygnacje z&nbsp;góry i&nbsp;na&nbsp;rzucie, a&nbsp;potem wchodzi do&nbsp;salonu i&nbsp;idzie schodami na&nbsp;górę.</dd></div>
+      <div><dt>Wygląd do&nbsp;wyboru</dt><dd>Bryła, elewacja i&nbsp;wykończenie wnętrza zmieniają się od&nbsp;razu, na&nbsp;makiecie i&nbsp;podczas spaceru. Cena wybranego wariantu przelicza się sama.</dd></div>
+      <div><dt>Ogród i&nbsp;okolica</dt><dd>Z&nbsp;salonu wychodzi się na&nbsp;taras i&nbsp;do&nbsp;ogrodu, a&nbsp;stamtąd można przelecieć nad całym osiedlem i&nbsp;zobaczyć, co widać z&nbsp;okien.</dd></div>
+      <div><dt>Zapytanie z&nbsp;wyborem</dt><dd>Formularz dopisuje numer domu i&nbsp;wybrany wygląd. Handlowiec oddzwania i&nbsp;wie, o&nbsp;czym rozmawia.</dd></div>
+    </dl>
+
+    <div class="law">
+      <h3>Ceny domów i&nbsp;tak trzeba publikować</h3>
+      <div>
+        <p>Obowiązek z&nbsp;2025 roku dotyczy też domów jednorodzinnych. Na&nbsp;stronie dewelopera musi być cena za&nbsp;metr i&nbsp;cena całej nieruchomości, każda zmiana zostaje z&nbsp;datą, a&nbsp;raz na&nbsp;dobę dane trafiają do&nbsp;ministra.</p>
+        <p>Skoro taka tabela musi powstać, może od&nbsp;razu zasilać osiedle 3D. W&nbsp;demie wybierz wolny dom i&nbsp;otwórz „Historia ceny”.</p>
+        <p class="src">Podstawa: <a href="https://api.sejm.gov.pl/eli/acts/DU/2026/880/text.pdf" target="_blank" rel="noopener">art. 19a i&nbsp;19b ustawy deweloperskiej, Dz.U. 2026 poz. 880</a> ze <a href="https://api.sejm.gov.pl/eli/acts/DU/2026/1077/text.pdf" target="_blank" rel="noopener">zmianą z&nbsp;2026 roku</a>. To opis przepisu, nie porada prawna.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hotel" id="style" aria-labelledby="h-sty">
+  <div class="wrap">
+    <div class="sty-head">
+      <h2 id="h-sty">To samo osiedle w&nbsp;trzech wersjach</h2>
+      <p class="lead">Rzuty się nie zmieniają, zmienia się charakter. Kliknij wersję, a&nbsp;całe osiedle w&nbsp;demie przebuduje się na&nbsp;Twoich oczach.</p>
+    </div>
+    <div class="styles">
+      <button type="button" data-show="0"><img src="styl-stodola.jpg" width="960" height="640" loading="lazy" alt="Szereg domów z dachami dwuspadowymi, jasny tynk, drewno i grafitowa blacha"><b>Stodoła</b><span>Dach dwuspadowy bez okapów, blacha na&nbsp;rąbek</span></button>
+      <button type="button" data-show="1"><img src="styl-kostka.jpg" width="960" height="640" loading="lazy" alt="Ten sam szereg z płaskimi dachami i ramą wokół piętra"><b>Kostka</b><span>Płaski dach, rama wokół piętra, cień nad tarasem</span></button>
+      <button type="button" data-show="2"><img src="styl-klasyczny.jpg" width="960" height="640" loading="lazy" alt="Ten sam szereg z dachówką, okapem i kominami"><b>Klasyczny</b><span>Dachówka, okap, rynny i&nbsp;ceglany komin</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">Jak zacząć</p>
+      <div>
+        <h2 id="h-start">Wystarczą rzuty, elewacje i&nbsp;plan działek</h2>
+        <p class="lead">Nie musisz mieć modelu 3D ani wizualizacji. Osiedle z&nbsp;dema też powstało od&nbsp;zera, razem z&nbsp;ogrodami, meblami i&nbsp;światłem.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><h3>Przysyłasz rysunki</h3><p>Rzuty kondygnacji, elewacje, plan zagospodarowania i&nbsp;lista domów w&nbsp;arkuszu.</p></li>
+      <li><h3>Dostajesz stałą cenę</h3><p>Zależy od&nbsp;liczby typów domów i&nbsp;wariantów, nie od&nbsp;liczby działek. Podaję ją razem z&nbsp;terminem, zanim zacznę.</p></li>
+      <li><h3>Oglądasz osiedle</h3><p>Najpierw bryły, działki i&nbsp;kamera. Na&nbsp;tym etapie poprawki są najszybsze.</p></li>
+      <li><h3>Odbierasz całość</h3><p>Płacisz po&nbsp;obejrzeniu gotowej strony. Potem przekazuję pliki i&nbsp;prawa, a&nbsp;ceny i&nbsp;statusy zmienia już Twoje biuro.</p></li>
+    </ol>
+
+    <div class="faq">
+      <h3>Częste pytania</h3>
+      <div>
+        <details><summary>Buduję tylko cztery bliźniaki. Czy to ma sens?</summary><p>Tak. Przy małej inwestycji wystarczy jeden typ domu i&nbsp;kilka działek, więc pracy i&nbsp;kosztu jest mniej niż w&nbsp;tym demie.</p></details>
+        <details><summary>Czy to ruszy na&nbsp;telefonie klienta?</summary><p>Tak, z&nbsp;lżejszą grafiką. Jeśli urządzenie nie radzi sobie z&nbsp;3D, zostaje plan osiedla, lista domów i&nbsp;rzuty z&nbsp;cenami, więc nikt nie trafia na&nbsp;pustą stronę.</p></details>
+        <details><summary>Skąd wiadomo, kiedy taras jest w&nbsp;słońcu?</summary><p>Z&nbsp;pozycji słońca dla&nbsp;miejsca, daty i&nbsp;godziny oraz z&nbsp;brył domów. W&nbsp;demie to 15&nbsp;maja w&nbsp;środku Polski. Drzew nie wliczam do&nbsp;godzin, bo rosną i&nbsp;gubią liście.</p></details>
+        <details><summary>Mam już stronę inwestycji. Czy da się dołożyć samo osiedle?</summary><p>Tak. Osiedle 3D z&nbsp;planem i&nbsp;listą można wstawić jako moduł w&nbsp;istniejącą stronę.</p></details>
+        <details><summary>Ile to trwa?</summary><p>Zależy od&nbsp;liczby typów domów i&nbsp;tego, czy rysunki są gotowe. Termin podaję razem z&nbsp;ceną, po&nbsp;obejrzeniu rzutów.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="kontakt" aria-labelledby="h-kon">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 id="h-kon">Co chcesz pokazać?</h2>
+      <p class="lead">Napisz, ile jest domów, jakiego typu i&nbsp;na jakim etapie jest inwestycja. Rozmowa i&nbsp;wycena są bezpłatne.</p>
+      <p class="mail"><a href="mailto:trojanowskyyyy@gmail.com">trojanowskyyyy@gmail.com</a></p>
+    </div>
+    <form id="form" novalidate>
+      <div class="row2"><label>Imię<input name="imie" autocomplete="given-name"></label><label>Firma<input name="firma" autocomplete="organization"></label></div>
+      <label>Co budujesz?<select name="co"><option>Szeregówki</option><option>Bliźniaki</option><option>Domy wolnostojące</option><option>Osiedle mieszane</option><option>Domy modułowe</option><option>Coś innego</option></select></label>
+      <label>Wiadomość<textarea name="msg" placeholder="Np. osiem bliźniaków, dwa układy, sprzedaż rusza w maju."></textarea></label>
+      <button class="btn btn-light" type="submit">Napisz wiadomość</button>
+      <p class="small">Przycisk otworzy Twoją pocztę z&nbsp;gotową wiadomością. Strona niczego nie zapisuje i&nbsp;nie używa ciasteczek.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Mikołaj Trojanowski</span><span><a href="../">Strony, aplikacje i&nbsp;filmy dla&nbsp;firm</a></span></div></footer>
+
+<script type="module" src="demo.js?v=1"></script>
+<script>
+(function(){
+  var h=document.querySelector('header');addEventListener('scroll',function(){h.classList.toggle('scrolled',scrollY>8)},{passive:true});
+  document.getElementById('form').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,w=f.msg.value.trim(),c=f.co.value,n=f.firma.value.trim();
+    location.href='mailto:trojanowskyyyy@gmail.com?subject='+encodeURIComponent('Osiedle 3D: '+c+(n?' — '+n:''))+'&body='+encodeURIComponent('Dzień dobry,\n\n'+(w||'proszę o kontakt w sprawie osiedla 3D.')+'\n\nBuduję: '+c+(n?'\nFirma: '+n:'')+'\n\nPozdrawiam\n'+f.imie.value.trim())});
+})();
+</script>
+</body>
+</html>
