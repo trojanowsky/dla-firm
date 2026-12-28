@@ -1,0 +1,8 @@
+Modele i tekstury w tym folderze są na licencji CC0 1.0 (domena publiczna, także do użytku komercyjnego).
+Zmiany: mniej trójkątów, tekstury 256-1024 px w WebP, część tkanin i kamienia sprowadzona do neutralnego koloru.
+
+Poly Haven (polyhaven.com), modele: modern_arm_chair_01, mid_century_lounge_chair, modern_coffee_table_01, coffee_table_round_01,
+modern_wooden_cabinet, modern_ceiling_lamp_01, potted_plant_02, potted_plant_04, pachira_aquatica_01, ceramic_vase_01.
+Poly Haven, tekstury: herringbone_parquet, smoked_walnut_veneer, painted_plaster_wall, hessian_230, knitted_fleece, wool_boucle.
+ambientCG (ambientcg.com), tekstury: Marble012, Terrazzo019L, Carpet012.
+Pozostałe meble i sprzęty są liczone w kodzie (wnetrze.js).

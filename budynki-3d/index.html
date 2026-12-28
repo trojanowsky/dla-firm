@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strony 3D dla deweloperów i hoteli | Mikołaj Trojanowski</title>
+<meta name="description" content="Budynek 3D na stronie: klient obraca go, zagląda do mieszkań, widzi metraż, cenę i godziny słońca. Wypróbuj działające demo. Dla deweloperów, producentów domów i hoteli.">
+<link rel="canonical" href="https://trojanowsky.github.io/dla-firm/budynki-3d/">
+<meta name="theme-color" content="#F5F3EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Budynek 3D, na którym klient wybiera mieszkanie">
+<meta property="og:description" content="Obróć budynek, kliknij piętro i zajrzyj do środka. Działające demo dla deweloperów i hoteli.">
+<meta property="og:url" content="https://trojanowsky.github.io/dla-firm/budynki-3d/">
+<meta property="og:image" content="https://trojanowsky.github.io/dla-firm/budynki-3d/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23F5F3EE' text-anchor='middle'%3EMT%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="styl.css?v=6">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Service","name":"Strony 3D dla deweloperów i hoteli","serviceType":"Strona internetowa z interaktywnym budynkiem 3D","areaServed":{"@type":"Country","name":"Polska"},"url":"https://trojanowsky.github.io/dla-firm/budynki-3d/","provider":{"@type":"ProfessionalService","@id":"https://trojanowsky.github.io/dla-firm/#firma","name":"Mikołaj Trojanowski — strony, aplikacje i filmy dla firm","url":"https://trojanowsky.github.io/dla-firm/"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Strony, aplikacje i filmy dla firm","item":"https://trojanowsky.github.io/dla-firm/"},{"@type":"ListItem","position":2,"name":"Strony 3D dla deweloperów i hoteli"}]}]}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="../">Mikołaj Trojanowski<small>Strony, aplikacje i&nbsp;filmy dla&nbsp;firm</small></a>
+    <ul>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#deweloperzy">Deweloperzy</a></li>
+      <li><a href="#hotele">Hotele</a></li>
+      <li><a href="#start">Jak zacząć</a></li>
+      <li><a href="../">Cała oferta</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#kontakt">Napisz do&nbsp;mnie</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-top">
+    <h1>Pokaż budynek, zanim klient do&nbsp;niego wejdzie</h1>
+    <div>
+      <p class="lead">Strony 3D dla deweloperów, producentów domów i&nbsp;hoteli. Klient obraca budynek, zagląda do&nbsp;mieszkań i&nbsp;sprawdza, o&nbsp;której ma słońce w&nbsp;salonie. W&nbsp;zwykłej przeglądarce, także na&nbsp;telefonie.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="#demo">Wypróbuj na budynku</a><a class="btn btn-ghost" href="#hotele">Zobacz przykład dla&nbsp;hotelu</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="demo" aria-labelledby="h-demo">
+  <div class="stage-in" id="stage">
+    <div class="stage-title">
+      <h2 id="h-demo">Kliknij piętro i&nbsp;zajrzyj do&nbsp;środka</h2>
+      <p>Budynek, mieszkania i&nbsp;ceny są wymyślone.</p>
+    </div>
+    <picture><source media="(max-width:1040px)" srcset="kadr-m.jpg"><img class="poster" src="kadr.jpg" width="1440" height="824" alt="Makieta 3D budynku mieszkalnego z ogrodem, stawem i parkingiem"></picture>
+    <canvas id="scene" aria-label="Budynek 3D. Przeciągnij, aby obrócić, kliknij mieszkanie, aby zobaczyć szczegóły. Te same mieszkania są na liście obok."></canvas>
+    <p class="loading" aria-hidden="true">Stawiam budynek…</p>
+    <p class="fallback">Ta przeglądarka nie pokazuje grafiki 3D. Lista mieszkań i&nbsp;rzuty działają normalnie.</p>
+    <div class="chips" id="chips" aria-hidden="true"></div>
+    <div class="tip" id="tip" hidden></div>
+    <svg class="puck" id="puck" aria-hidden="true"><polygon points=""/></svg>
+    <div class="walk" id="walk" hidden>
+      <div class="walk-top"><button type="button" id="walk-exit">← Wyjdź</button><p id="walk-room" role="status"></p></div>
+      <p class="walk-hint" id="walk-hint"></p>
+      <div class="walk-side"><button type="button" id="walk-out" hidden>Na balkon</button><div id="walk-map"></div></div>
+      <button type="button" class="walk-go" id="walk-go" aria-label="Przytrzymaj, aby iść do przodu">↑</button>
+    </div>
+
+    <div class="lift" role="group" aria-label="Wybór piętra">
+      <button type="button" data-fl="4" aria-pressed="false" aria-label="4. piętro">4</button>
+      <button type="button" data-fl="3" aria-pressed="false" aria-label="3. piętro">3</button>
+      <button type="button" data-fl="2" aria-pressed="false" aria-label="2. piętro">2</button>
+      <button type="button" data-fl="1" aria-pressed="false" aria-label="1. piętro">1</button>
+      <button type="button" data-fl="0" aria-pressed="false" aria-label="Parter">P</button>
+      <button type="button" data-fl="all" aria-pressed="true" class="all">Cały <br>budynek</button>
+    </div>
+
+    <div class="sunbar">
+      <div class="sunbar-top"><span>15&nbsp;maja, godz. <b id="clock">16:30</b></span><button type="button" id="play">▶ Cały dzień</button></div>
+      <input type="range" id="hour" min="5" max="22" step="0.1" value="16.6" aria-label="Godzina, o której świeci słońce">
+      <div class="view-btns"><button type="button" data-rot="1" aria-label="Obróć w lewo">↺</button><button type="button" data-rot="-1" aria-label="Obróć w prawo">↻</button><button type="button" data-zoom="0.82" aria-label="Przybliż">+</button><button type="button" data-zoom="1.22" aria-label="Oddal">−</button></div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Mieszkania">
+      <div id="list-view">
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Liczba pokoi"><button type="button" data-count="0" aria-pressed="true">Wszystkie</button><button type="button" data-count="1" aria-pressed="false">1</button><button type="button" data-count="3" aria-pressed="false">3</button><button type="button" data-count="4" aria-pressed="false">4</button><span>pokoje</span></div>
+          <label class="check"><input type="checkbox" id="free"> Tylko wolne</label>
+        </div>
+        <p class="count" id="count" role="status"></p>
+        <div id="rows"></div>
+      </div>
+      <div id="detail" hidden></div>
+    </aside>
+  </div>
+</section>
+
+<section id="deweloperzy" aria-labelledby="h-dev">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">Dla deweloperów</p>
+      <div>
+        <h2 id="h-dev">Jedna tabela mieszkań zasila całą stronę</h2>
+        <p class="lead">Biuro sprzedaży zmienia status albo cenę w&nbsp;jednym miejscu. Budynek, lista i&nbsp;rzuty pokazują to samo, więc nikt nie dzwoni w&nbsp;sprawie mieszkania, którego już nie ma.</p>
+      </div>
+    </div>
+    <dl class="gives">
+      <div><dt>Wybór na budynku</dt><dd>Filtr po liczbie pokoi i&nbsp;dostępności podświetla pasujące mieszkania na&nbsp;elewacji. Klient od&nbsp;razu wie, które to okna.</dd></div>
+      <div><dt>Układ w 3D i rzut</dt><dd>Po kliknięciu piętra znika góra budynku i&nbsp;widać pokoje z&nbsp;meblami. Wybrane mieszkanie zostaje w&nbsp;kolorze, reszta szarzeje, a&nbsp;obok pojawia się rzut z&nbsp;metrażem.</dd></div>
+      <div><dt>Spacer po mieszkaniu</dt><dd>Przycisk „Wejdź do&nbsp;środka” przenosi klienta do&nbsp;salonu. Chodzi po&nbsp;pokojach, wygląda przez okno, wychodzi na&nbsp;balkon i&nbsp;sprawdza, gdzie po&nbsp;południu wpada słońce. Działa też na&nbsp;telefonie.</dd></div>
+      <div><dt>Prawdziwe słońce</dt><dd>Pozycja słońca jest liczona dla&nbsp;miejsca, daty i&nbsp;godziny. Przy każdym mieszkaniu widać, o&nbsp;której świeci w&nbsp;salonie.</dd></div>
+      <div><dt>Zapytanie z numerem</dt><dd>Formularz sam dopisuje numer mieszkania. Handlowiec oddzwania i&nbsp;wie, o&nbsp;czym rozmawia.</dd></div>
+      <div><dt>Asystent na stronie</dt><dd>Odpowiada wieczorem i&nbsp;w&nbsp;weekend o&nbsp;metraże, terminy i&nbsp;parking, a&nbsp;potem zbiera kontakt. <a href="https://trojanowsky.github.io/demo-chatbot/" target="_blank" rel="noopener">Zobacz, jak rozmawia</a>.</dd></div>
+    </dl>
+
+    <div class="law">
+      <h3>Ceny i&nbsp;tak trzeba publikować</h3>
+      <div>
+        <p>Od 2025 roku deweloper musi mieć własną stronę z&nbsp;ceną za&nbsp;metr każdego oferowanego mieszkania. Każda zmiana ceny zostaje na&nbsp;stronie razem z&nbsp;datą, a&nbsp;raz na&nbsp;dobę te&nbsp;same dane trafiają do&nbsp;ministra.</p>
+        <p>Skoro taka tabela musi powstać, może od&nbsp;razu zasilać budynek 3D. W&nbsp;demie kliknij wolne mieszkanie i&nbsp;otwórz „Historia ceny”.</p>
+        <p class="src">Podstawa: <a href="https://api.sejm.gov.pl/eli/acts/DU/2026/880/text.pdf" target="_blank" rel="noopener">art. 19a i&nbsp;19b ustawy deweloperskiej, Dz.U. 2026 poz. 880</a> ze <a href="https://api.sejm.gov.pl/eli/acts/DU/2026/1077/text.pdf" target="_blank" rel="noopener">zmianą z&nbsp;2026 roku</a>. To opis przepisu, nie porada prawna.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hotel" id="hotele" aria-labelledby="h-hot">
+  <div class="wrap hotel-grid">
+    <div class="film"><video id="tour" muted loop playsinline preload="none" poster="../assets/img/cabin.jpg" width="960" height="540" aria-label="Nagranie spaceru po chatce 3D: las, ganek, salon z kominkiem i kuchnia"><source src="../assets/video/cabin-tour.mp4" type="video/mp4"></video></div>
+    <div>
+      <p class="label">Dla hoteli i pensjonatów</p>
+      <h2 id="h-hot">Gość przechodzi przez obiekt, zanim zarezerwuje</h2>
+      <p class="lead">Przewija stronę i&nbsp;idzie przez las, wchodzi na&nbsp;ganek, siada przy kominku. Tak samo może przejść przez lobby, pokój i&nbsp;taras u&nbsp;Ciebie.</p>
+      <ul class="ticks">
+        <li>Pora dnia i&nbsp;roku, która najlepiej pasuje do&nbsp;miejsca</li>
+        <li>Przy każdym pokoju cena i&nbsp;przycisk do&nbsp;Twojego systemu rezerwacji</li>
+        <li>Lżejsza wersja na&nbsp;telefon i&nbsp;zwykła strona dla&nbsp;tych, którzy nie chcą 3D</li>
+      </ul>
+      <a class="btn btn-light" href="https://trojanowsky.github.io/cozy-cabin/" target="_blank" rel="noopener">Wejdź do chatki ↗</a>
+      <p class="small">Chatka to projekt pokazowy, nie prawdziwy obiekt.</p>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">Jak zacząć</p>
+      <div>
+        <h2 id="h-start">Wystarczą rzuty i&nbsp;elewacje</h2>
+        <p class="lead">Nie musisz mieć modelu 3D ani wizualizacji. Budynek z&nbsp;dema też powstał od&nbsp;zera, razem z&nbsp;meblami, drzewami i&nbsp;światłem.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><h3>Przysyłasz rysunki</h3><p>Rzuty pięter, elewacje i&nbsp;lista mieszkań albo pokoi w&nbsp;arkuszu. Dla hotelu wystarczą zdjęcia i&nbsp;plan.</p></li>
+      <li><h3>Dostajesz stałą cenę</h3><p>Zależy od&nbsp;liczby budynków i&nbsp;układów. Podaję ją razem z&nbsp;terminem, zanim zacznę.</p></li>
+      <li><h3>Oglądasz bryłę</h3><p>Najpierw kształt, okolica i&nbsp;kamera. Na&nbsp;tym etapie poprawki są najszybsze.</p></li>
+      <li><h3>Odbierasz całość</h3><p>Płacisz po&nbsp;obejrzeniu gotowej strony. Potem przekazuję pliki i&nbsp;prawa, a&nbsp;ceny i&nbsp;statusy zmienia już Twoje biuro.</p></li>
+    </ol>
+
+    <div class="faq">
+      <h3>Częste pytania</h3>
+      <div>
+        <details><summary>Czy to ruszy na&nbsp;telefonie klienta?</summary><p>Tak, z&nbsp;lżejszą grafiką. Jeśli urządzenie nie radzi sobie z&nbsp;3D, zostaje lista mieszkań z&nbsp;rzutami i&nbsp;cenami, więc nikt nie trafia na&nbsp;pustą stronę.</p></details>
+        <details><summary>Mam już stronę inwestycji. Czy da się dołożyć sam budynek?</summary><p>Tak. Budynek 3D z&nbsp;listą mieszkań można wstawić jako moduł w&nbsp;istniejącą stronę.</p></details>
+        <details><summary>Czy to samo zadziała dla&nbsp;domów?</summary><p>Tak. Przy domach jednorodzinnych i&nbsp;modułowych klient wybiera dom na&nbsp;działce albo wariant elewacji i&nbsp;układu.</p></details>
+        <details><summary>Ile to trwa?</summary><p>Zależy od&nbsp;liczby układów i&nbsp;tego, czy rysunki są gotowe. Termin podaję razem z&nbsp;ceną, po&nbsp;obejrzeniu rzutów.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="kontakt" aria-labelledby="h-kon">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 id="h-kon">Co chcesz pokazać?</h2>
+      <p class="lead">Napisz, ile jest budynków albo pokoi i&nbsp;na jakim etapie jest inwestycja. Rozmowa i&nbsp;wycena są bezpłatne.</p>
+      <p class="mail"><a href="mailto:trojanowskyyyy@gmail.com">trojanowskyyyy@gmail.com</a></p>
+    </div>
+    <form id="form" novalidate>
+      <div class="row2"><label>Imię<input name="imie" autocomplete="given-name"></label><label>Firma<input name="firma" autocomplete="organization"></label></div>
+      <label>Co to za miejsce?<select name="co"><option>Osiedle albo budynek mieszkalny</option><option>Domy jednorodzinne lub modułowe</option><option>Hotel albo pensjonat</option><option>Coś innego</option></select></label>
+      <label>Wiadomość<textarea name="msg" placeholder="Np. dwa budynki, 64 mieszkania, sprzedaż rusza w maju."></textarea></label>
+      <button class="btn btn-light" type="submit">Napisz wiadomość</button>
+      <p class="small">Przycisk otworzy Twoją pocztę z&nbsp;gotową wiadomością. Strona niczego nie zapisuje i&nbsp;nie używa ciasteczek.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Mikołaj Trojanowski</span><span><a href="../">Strony, aplikacje i&nbsp;filmy dla&nbsp;firm</a></span></div></footer>
+
+<script type="module" src="demo.js?v=5"></script>
+<script>
+(function(){
+  var h=document.querySelector('header');addEventListener('scroll',function(){h.classList.toggle('scrolled',scrollY>8)},{passive:true});
+  var v=document.getElementById('tour');
+  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)new IntersectionObserver(function(e){if(e[0].isIntersecting){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()},{threshold:.25}).observe(v);
+  document.getElementById('form').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,w=f.msg.value.trim(),c=f.co.value,n=f.firma.value.trim();
+    location.href='mailto:trojanowskyyyy@gmail.com?subject='+encodeURIComponent('Strona 3D: '+c+(n?' — '+n:''))+'&body='+encodeURIComponent('Dzień dobry,\n\n'+(w||'proszę o kontakt w sprawie strony 3D.')+'\n\nMiejsce: '+c+(n?'\nFirma: '+n:'')+'\n\nPozdrawiam\n'+f.imie.value.trim())});
+})();
+</script>
+</body>
+</html>

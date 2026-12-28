@@ -1,0 +1,122 @@
+// Geometria wybranego mieszkania do spaceru: lica ścian, otwory, przeszkody, siatka przejść i szukanie drogi.
+// Czysty JS bez three.js, żeby dało się to sprawdzić testem dla wszystkich mieszkań.
+import { H, SLAB, wallsOf, openingOf } from './dane.js';
+export const CEIL = H - SLAB - 0.018, EYE = 1.62, DOOR_H = 2.08;
+const TAU2 = Math.PI * 2, PI3 = Math.PI * 3, HALF = { party: 0.11, part: 0.05 }, inR = (r, x, z, e = 0) => x > r[0] - e && x < r[2] + e && z > r[1] - e && z < r[3] + e;
+
+// wyjście na balkon, taras albo ogródek dla okna przesuwnego
+function exitOf(w, o, fl) {
+  if (!o || !o.slide) return null;
+  if (fl === 4) return { kind: 'Taras', rects: w.c < 0 || w.room.r[0][0] < 0 ? [[-14.05, 3.92, -0.45, 6.08], [-14.05, -6, -11.86, 6.08]] : [[0.45, 3.92, 14.05, 6.08], [11.86, -6, 14.05, 6.08]] };
+  if (w.ax !== 'z') return null;
+  if (fl === 0) { const t = w.out > 0 && [[-7.75, 4.2], [-2.75, 4.4], [2.75, 4.4], [7.75, 4.2]].find(q => Math.abs(q[0] - o.m) < 1.4); return t ? { kind: 'Ogródek', rects: [[t[0] - t[1] / 2 + 0.05, 6.3, t[0] + t[1] / 2 - 0.05, 8.75]] } : null; }
+  const wd = Math.min(w.e - w.s - 0.25, o.w + 0.9), z0 = w.c + w.out * 0.3, z1 = w.c + w.out * 1.93; return { kind: 'Balkon', rects: [[o.m - wd / 2 + 0.08, Math.min(z0, z1), o.m + wd / 2 - 0.08, Math.max(z0, z1)]] };
+}
+// obrysy mebli w układzie mebla (tył −z): [x0, z0, x1, z1, wysokość, dół]
+function foot(o) {
+  const [p0, p1, p2] = o.a, half = p0 / 2;
+  switch (o.k) {
+    case 'kitchen': return [[-half, -0.3, half - 0.62, 0.32, 0.92], [half - 0.62, -0.3, half, 0.32, 2.3], [-half, -0.3, half - 0.62, 0.05, 2.25, 1.45]];
+    case 'table': { const l = [[-half, -p1 / 2, half, p1 / 2, 0.76, 0.7]], n = p2 / 2, side = p1 >= p0; for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - 0.5) * ((side ? p1 : p0) - 0.5); for (const s of [-1, 1]) { const x = side ? s * (half + 0.12) : t, z = side ? t : s * (p1 / 2 + 0.12); l.push([x - 0.22, z - 0.22, x + 0.22, z + 0.22, 0.82]); } } return l; }
+    case 'sofa': return [[-half, -0.46, half, 0.46, 0.44], [-half, -0.46, half, -0.2, 0.8]];
+    case 'armchair': return [[-0.4, -0.42, 0.4, 0.42, 0.45]];
+    case 'coffee': return [[-0.32, -0.46, 0.32, 0.46, 0.38, 0.3]];
+    case 'tv': return [[-half * 1.2, -0.18, half * 1.2, 0.18, 0.45]];
+    case 'plant': return [[-0.2, -0.2, 0.2, 0.2, 0.45]];
+    case 'bed': { const w = p0 || 1.6, l = [[-w / 2 - 0.04, -1.06, w / 2 + 0.04, 1.05, 0.58]]; if (w > 1.2) for (const s of [-1, 1]) l.push([s * (w / 2 + 0.3) - 0.22, -1.04, s * (w / 2 + 0.3) + 0.22, -0.62, 0.5]); return l; }
+    case 'wardrobe': return [[-half, -0.29, half, 0.31, 2.4]];
+    case 'shelf': return [[-half, -0.17, half, 0.17, 1.95]];
+    case 'desk': return [[-0.6, -0.3, 0.6, 0.3, 0.74, 0.68], [-0.26, 0.28, 0.26, 0.8, 0.9]];
+    case 'bath': return [[-half, -0.37, half, 0.37, 0.56]];
+    case 'shower': return [[-0.44, -0.44, 0.46, 0.44, 0.05]];
+    case 'wc': return [[-0.19, -0.27, 0.19, 0.33, 0.42]];
+    case 'basin': return [[-0.42, -0.23, 0.42, 0.24, 0.86]];
+    case 'washer': return [[-0.3, -0.28, 0.3, 0.3, 0.86]];
+    case 'shoes': return [[-0.45, -0.14, 0.45, 0.2, 0.5]];
+  }
+  return [];
+}
+// tył mebla od środka; meble przy ścianie dosuwamy do lica
+const BACK = { kitchen: 0.3, wardrobe: 0.29, tv: 0.18, shelf: 0.17, basin: 0.23, wc: 0.27, bed: 1.07, desk: 0.3, shoes: 0.14, washer: 0.28, sofa: 0.46 };
+
+export function layout(a) {
+  const fl = a.fl, inA = (x, z) => a.rects.some(r => inR(r, x, z)), roomAt = (x, z, e = 0) => a.rooms.findIndex(o => o.r.some(r => inR(r, x, z, e)));
+  const solids = wallsOf(fl).map(w => {
+    const h = HALF[w.type] ?? 0, lo = h ? w.c - h : w.out > 0 ? w.c - 0.04 : w.c - 0.3, hi = h ? w.c + h : w.out > 0 ? w.c + 0.3 : w.c + 0.04, x = h || 0.3, o = w.type === 'ext' ? openingOf(w, fl) : null;
+    const holes = w.doors.map(d => ({ a: d.m - d.w / 2, b: d.m + d.w / 2, y0: 0, y1: DOOR_H, kind: d.w < 0.95 ? (w.type === 'party' ? 'entry' : 'door') : 'pass', d })); if (o) holes.push({ a: o.m - o.w / 2, b: o.m + o.w / 2, y0: o.y0, y1: o.y1, kind: 'win', o });
+    return { w, ax: w.ax, lo, hi, s: w.s - x, e: w.e + x, holes, o };
+  });
+  const inside = (q, x, z) => (q.ax === 'x' ? x > q.lo && x < q.hi && z > q.s && z < q.e : z > q.lo && z < q.hi && x > q.s && x < q.e);
+  // lica ścian widziane z mieszkania
+  const faces = [];
+  for (const q of solids) for (const side of [-1, 1]) {
+    if (q.w.type === 'ext' && (q.w.room.apt !== a.id || side === q.w.out)) continue;   // elewacja sąsiada to nie nasza ściana
+    const c = side < 0 ? q.lo : q.hi, pts = [q.s, q.e, q.w.s, q.w.e]; for (const o of solids) if (o !== q) pts.push(...(o.ax === q.ax ? [o.s, o.e] : [o.lo, o.hi])); for (const r of a.rects) pts.push(...(q.ax === 'x' ? [r[1], r[3]] : [r[0], r[2]]));
+    const l = [...new Set(pts.map(v => +v.toFixed(4)))].filter(v => (q.w.type === 'ext' ? v >= q.w.s - 1e-6 && v <= q.w.e + 1e-6 : v >= q.s - 1e-6 && v <= q.e + 1e-6)).sort((m, n) => m - n); let cur = null; const flush = () => { if (cur && cur.e - cur.s > 0.03) faces.push(cur); cur = null; };
+    for (let i = 0; i < l.length - 1; i++) {
+      const m = (l[i] + l[i + 1]) / 2, x = q.ax === 'x' ? c + side * 0.012 : m, z = q.ax === 'x' ? m : c + side * 0.012;
+      if (inA(x, z) && !solids.some(o => o !== q && inside(o, x, z))) { if (cur) cur.e = l[i + 1]; else cur = { ax: q.ax, c, side, s: l[i], e: l[i + 1], type: q.w.type, q, room: roomAt(x, z) }; } else flush();
+    }
+    flush();
+  }
+  for (const f of faces) f.holes = f.q.holes.filter(h => (h.a + h.b) / 2 > f.s && (h.a + h.b) / 2 < f.e);
+  // okna i wyjścia
+  const windows = solids.filter(q => q.o && faces.some(f => f.q === q)).map(q => { const n = q.o.slide ? Math.max(2, Math.round(q.o.w / 1.6)) : q.o.w > 1.4 ? 2 : 1; return { q, w: q.w, o: q.o, n, ax: q.ax, exit: exitOf(q.w, q.o, fl), open: -1, room: faces.find(f => f.q === q).room }; });
+  // meble: dosunięcie do ściany i obrysy w świecie
+  const furn = a.L.furn.map(o => {
+    const f = { ...o, room: roomAt(o.x, o.z) }, s = Math.sin(o.ry), c = Math.cos(o.ry), b = BACK[o.k], bx = -s, bz = -c;   // kierunek tyłu
+    if (b && Math.abs(Math.abs(s) - Math.abs(c)) > 0.9) { const ax = Math.abs(bx) > 0.5 ? 'x' : 'z', dir = Math.sign(ax === 'x' ? bx : bz), p = ax === 'x' ? o.x : o.z, t = ax === 'x' ? o.z : o.x; let best = null; for (const q of faces) if (q.ax === ax && q.side === -dir && t > q.s - 0.05 && t < q.e + 0.05) { const g = (q.c - p) * dir - b; if (g > -0.3 && g < 0.3 && (best === null || Math.abs(g) < Math.abs(best))) best = g; } if (best !== null) { if (ax === 'x') f.x += dir * (best - 0.004); else f.z += dir * (best - 0.004); f.wall = true; } }
+    f.boxes = foot(o).map(([x0, z0, x1, z1, h, y = 0]) => { const P = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => [f.x + x * c + z * s, f.z - x * s + z * c]); return [Math.min(...P.map(p => p[0])), y, Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), h, Math.max(...P.map(p => p[1]))]; });
+    return f;
+  });
+  // przeszkody na zewnątrz (takie jak w budynek.js)
+  const out = []; for (const v of windows) if (v.exit) { const { o, w } = v; if (v.exit.kind === 'Balkon') { const wd = Math.min(w.e - w.s - 0.25, o.w + 0.9), zc = w.c + w.out * 1.175, x = o.m - wd * 0.22; out.push([x - 0.8, zc - 0.3, x + 0.8, zc + 0.3]); const zo = w.c + w.out * 1.8; out.push([o.m + wd * 0.3 - 0.45, zo - 0.13 - (w.out > 0 ? 0.2 : -0.2), o.m + wd * 0.3 + 0.45, zo + 0.13 - (w.out > 0 ? 0.2 : -0.2)]); } }
+  if (fl === 0) for (const x of [-7.75, -2.75, 2.75, 7.75]) out.push([x - 1.75, 6.75, x - 0.05, 8.45]);
+  if (fl === 4) for (const s of [-1, 1]) for (const [x, z, w, d] of [[5.2, 5.45, 2.2, 0.8], [5.2, 4.4, 1, 0.55], [10.4, 5.8, 1.8, 0.4], [13.8, 2.4, 0.4, 2.2], [13.8, -3.2, 0.4, 2.6], [1.3, 5.8, 1.6, 0.4], [12.9, 4.6, 1.1, 1.7], [3.4, 5.9, 0.12, 0.12], [7, 5.9, 0.12, 0.12]]) out.push([s * x - w / 2, z - d / 2, s * x + w / 2, z + d / 2]);
+
+  // skrzydła drzwi: otwarte tam, gdzie nie wchodzą w meble ani na drogę
+  const boxesAll = furn.flatMap(o => o.boxes.filter(q => q[4] > 0.1)), hitArea = q => boxesAll.reduce((s, e) => s + Math.max(0, Math.min(q[2], e[3]) - Math.max(q[0], e[0])) * Math.max(0, Math.min(q[3], e[5]) - Math.max(q[1], e[2])), 0), leaves = new Map();
+  for (const f of faces) for (const h of f.holes) { if (h.kind !== 'door' || leaves.has(h)) continue; const x = f.ax === 'x', q = f.q, m = (h.a + h.b) / 2, w = h.b - h.a, th = q.hi - q.lo, wc = (q.lo + q.hi) / 2; let best = null, bc = 1e9;
+    for (const s of [-1, 1]) for (const e of [0, 1]) { const T0 = e ? h.b - 0.02 : h.a + 0.02, face = wc + (s * th) / 2, t0 = T0 - 0.04, t1 = T0 + 0.04, u0 = Math.min(face, face + s * w), u1 = Math.max(face, face + s * w), rect = x ? [u0, t0, u1, t1] : [t0, u0, t1, u1]; let blocked = 0; for (let i = 0; i < 10; i++) { const u = face + s * w * ((i + 0.5) / 10), p = x ? [u, T0] : [T0, u]; if (!inA(...p)) blocked += 1; if (solids.some(g => g !== q && inside(g, ...p))) blocked += 2; } const near = solids.some(g => g !== q && g.ax !== q.ax && Math.abs((g.lo + g.hi) / 2 - T0) < 0.45) ? 0 : 0.6, r = roomAt(...(x ? [face + s * 0.3, m] : [m, face + s * 0.3])), cost = blocked + hitArea([rect[0] - 0.05, rect[1] - 0.05, rect[2] + 0.05, rect[3] + 0.05]) * 24 + near + (/Hol|Salon/.test(a.rooms[Math.max(0, r)].n) ? 0.35 : 0); if (cost < bc) { bc = cost; best = { s, e, T0, face, rect, x, w }; } } leaves.set(h, best); }
+  const slabs = [...leaves.values()].map(v => v.rect);
+
+  /* ---------- siatka przejść ---------- */
+  const CS = 0.07, RW = 0.19, RF = 0.15, all = [...a.rects, ...windows.flatMap(v => (v.exit ? v.exit.rects : []))], gx = Math.min(...all.map(r => r[0])) - 0.2, gz = Math.min(...all.map(r => r[1])) - 0.2, nx = Math.ceil((Math.max(...all.map(r => r[2])) + 0.2 - gx) / CS), nz = Math.ceil((Math.max(...all.map(r => r[3])) + 0.2 - gz) / CS);
+  const free = new Uint8Array(nx * nz), dist = new Float32Array(nx * nz);
+  const pane = (v, i) => { const l = v.o.m - v.o.w / 2 + (v.o.w / v.n) * i; return [l, l + v.o.w / v.n]; };
+  function fill() {
+    const blocks = [];
+    for (const q of solids) { const gaps = q.holes.filter(h => h.kind === 'door' || h.kind === 'pass').map(h => [h.a, h.b]); const v = windows.find(k => k.q === q); if (v && v.open >= 0) { const p = pane(v, v.open); gaps.push([p[0] + 0.03, p[1] - 0.03]); } gaps.sort((m, n) => m[0] - n[0]); let c = q.s; for (const g of [...gaps, null]) { const e = g ? g[0] : q.e; if (e > c) blocks.push(q.ax === 'x' ? [q.lo - RW, c - RW * 0.75, q.hi + RW, e + RW * 0.75] : [c - RW * 0.75, q.lo - RW, e + RW * 0.75, q.hi + RW]); if (g) c = g[1]; } }
+    for (const f of furn) for (const b of f.boxes) if (b[1] < 1.3 && b[4] > 0.12) blocks.push([b[0] - RF, b[2] - RF, b[3] + RF, b[5] + RF]); for (const b of out) blocks.push([b[0] - RF, b[1] - RF, b[2] + RF, b[3] + RF]);
+    const areas = [...a.rects.map(r => [r[0] - 0.02, r[1] - 0.02, r[2] + 0.02, r[3] + 0.02])]; for (const v of windows) if (v.open >= 0) { for (const r of v.exit.rects) areas.push([r[0] + 0.12, r[1] + 0.12, r[2] - 0.12, r[3] - 0.12]); const p = pane(v, v.open), z0 = v.w.c - v.w.out * 0.3, z1 = v.w.c + v.w.out * 0.75; areas.push(v.ax === 'z' ? [p[0], Math.min(z0, z1), p[1], Math.max(z0, z1)] : [Math.min(z0, z1), p[0], Math.max(z0, z1), p[1]]); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = gx + (i + 0.5) * CS, z = gz + (j + 0.5) * CS; free[j * nx + i] = areas.some(r => inR(r, x, z)) && !blocks.some(r => inR(r, x, z)) ? 1 : 0; }
+  }
+  const cell = (x, z) => { const i = Math.floor((x - gx) / CS), j = Math.floor((z - gz) / CS); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; }, pos = k => [gx + ((k % nx) + 0.5) * CS, gz + (Math.floor(k / nx) + 0.5) * CS], ok = (x, z) => { const k = cell(x, z); return k >= 0 && free[k] === 1; };
+  const flood = k0 => { const seen = new Uint8Array(nx * nz), st = [k0]; seen[k0] = 1; while (st.length) { const k = st.pop(), i = k % nx; for (const d of [i ? -1 : 0, i < nx - 1 ? 1 : 0, -nx, nx]) { const n = k + d; if (d && n >= 0 && n < nx * nz && free[n] && !seen[n]) { seen[n] = 1; st.push(n); } } } return seen; };
+  // skrzydło, które da się otworzyć i przejść
+  fill(); const biggest = () => { let best = null, bc = 0; const done = new Uint8Array(nx * nz); for (let k = 0; k < nx * nz; k++) if (free[k] && !done[k]) { const s = flood(k); let c = 0; for (let m = 0; m < s.length; m++) if (s[m]) { done[m] = 1; c++; } if (c > bc) { bc = c; best = s; } } return best; };
+  for (const v of windows) if (v.exit) { let best = -1, bc = 0; for (let i = v.n - 1; i >= 0; i--) { v.open = i; fill(); const s = biggest(); let c = 0; for (let k = 0; k < s.length; k++) if (s[k]) { const [x, z] = pos(k); if (v.exit.rects.some(r => inR(r, x, z))) c++; } if (c > bc * 1.15) { bc = c; best = i; } } v.open = bc > 40 ? best : -1; fill(); }
+  const main = biggest(); for (let k = 0; k < free.length; k++) if (!main[k]) free[k] = 0;
+  // odległość od przeszkód, żeby droga szła środkiem przejścia
+  for (let k = 0; k < free.length; k++) dist[k] = free[k] ? 9 : 0; for (let p = 0; p < 2; p++) for (let q = 0; q < nx * nz; q++) { const k = p ? nx * nz - 1 - q : q, s = p ? -1 : 1, i = k % nx; if (!free[k]) continue; for (const [d, w] of [[-1, 1], [-nx, 1], [-nx - 1, 1.41], [-nx + 1, 1.41]]) { const n = k - s * -d, ni = ((n % nx) + nx) % nx; if (n >= 0 && n < nx * nz && Math.abs(ni - i) <= 1) dist[k] = Math.min(dist[k], dist[n] + w); else dist[k] = Math.min(dist[k], w); } }
+  const nearest = (x, z, max = 3) => { if (ok(x, z)) return [x, z]; let b = null, bd = max * max; const R = Math.ceil(max / CS), i0 = Math.floor((x - gx) / CS), j0 = Math.floor((z - gz) / CS); for (let j = Math.max(0, j0 - R); j <= Math.min(nz - 1, j0 + R); j++) for (let i = Math.max(0, i0 - R); i <= Math.min(nx - 1, i0 + R); i++) if (free[j * nx + i]) { const p = pos(j * nx + i), d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; b = p; } } return b; };
+  const clear = (x0, z0, x1, z1, m = 0) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (CS * 0.5)); for (let i = 0; i <= n; i++) { const k = cell(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n); if (k < 0 || !free[k] || dist[k] < m) return false; } return true; };
+  function path(x0, z0, x1, z1) {   // A* z karą za bliskość ścian, potem wyprostowanie
+    const s = nearest(x0, z0), t = nearest(x1, z1); if (!s || !t) return null; const S = cell(...s), T = cell(...t), g = new Float32Array(nx * nz).fill(1e9), from = new Int32Array(nx * nz).fill(-1), tx = T % nx, tz = Math.floor(T / nx), h = k => Math.hypot((k % nx) - tx, Math.floor(k / nx) - tz), heap = [[h(S), S]]; g[S] = 0;
+    const push = e => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, popMin = () => { const r = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return r; };
+    const closed = new Uint8Array(nx * nz); while (heap.length) { const [, k] = popMin(); if (closed[k]) continue; closed[k] = 1; if (k === T) break; const i = k % nx; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if ((!dx && !dz) || i + dx < 0 || i + dx >= nx) continue; const n = k + dz * nx + dx; if (n < 0 || n >= nx * nz || !free[n] || closed[n] || (dx && dz && (!free[k + dx] || !free[k + dz * nx]))) continue; const c = g[k] + Math.hypot(dx, dz) * (1 + 1.6 / (1 + dist[n])); if (c < g[n]) { g[n] = c; from[n] = k; push([c + h(n), n]); } } }
+    if (from[T] < 0 && T !== S) return null; const pts = []; for (let k = T; k >= 0; k = from[k]) pts.push(pos(k)); pts.reverse(); pts[0] = s; pts[pts.length - 1] = t;
+    const res = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !clear(...pts[i], ...pts[j], j === pts.length - 1 || i === 0 ? 0 : 2)) j--; res.push(pts[j]); i = j; } return res;
+  }
+  // skąd najlepiej widać pokój: miejsce i kierunek, w którym jest najwięcej przestrzeni, z oknem w kadrze
+  const tall = furn.flatMap(o => o.boxes.filter(q => q[4] > 1.3)), views = new Map();
+  const seeDist = (x, z, dx, dz, max) => { for (let s = 0.12; s < max; s += 0.12) { const X = x + dx * s, Z = z + dz * s; for (const r of slabs) if (inR(r, X, Z, 0.03)) return s; for (const b of tall) if (X > b[0] && X < b[3] && Z > b[2] && Z < b[5]) return s; for (const q of solids) if (inside(q, X, Z)) { const t = q.ax === 'x' ? Z : X, h = q.holes.find(e => t > e.a && t < e.b); if (!h || h.kind === 'entry') return s; if (h.kind === 'win') return max; } } return max; };
+  function viewOf(i) {
+    if (views.has(i)) return views.get(i); const o = a.rooms[i], r = [...o.r].sort((m, n) => (n[2] - n[0]) * (n[3] - n[1]) - (m[2] - m[0]) * (m[3] - m[1]))[0], cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2, win = windows.filter(k => k.room === i).map(v => (v.ax === 'x' ? [v.w.c, v.o.m] : [v.o.m, v.w.c])), key = furn.filter(f => f.room === i && ['basin', 'sofa', 'bed', 'desk', 'table', 'kitchen', 'shoes', 'shelf'].includes(f.k)), small = (r[2] - r[0]) * (r[3] - r[1]) < 6; let best = null, bs = -1e9;
+    for (let k = 0; k < free.length; k++) if (free[k] && (k % nx) % 4 === 0 && Math.floor(k / nx) % 4 === 0) { const [x, z] = pos(k); if (!o.r.some(q => inR(q, x, z, -0.05))) continue; const base = Math.atan2(-(cx - x), -(cz - z));
+      for (const d of small ? [-2.1, -1.4, -0.7, 0, 0.7, 1.4, 2.1] : [-0.7, -0.35, 0, 0.35, 0.7]) { const yaw = base + d; let s = 0, mn = 9; for (let j = -5; j <= 5; j++) { const t = yaw + j * 0.13, l = seeDist(x, z, -Math.sin(t), -Math.cos(t), 6.5); s += Math.min(l, 6.5) * (1 - Math.abs(j) * 0.06); mn = Math.min(mn, l); } s = s / 8.6 + Math.min(mn, 1) * 1.4; s += (Math.min(...o.r.map(q => Math.min(Math.abs(x - q[0]), Math.abs(x - q[2])))) + Math.min(...o.r.map(q => Math.min(Math.abs(z - q[1]), Math.abs(z - q[3]))))) * -0.25; const inView = (X, Z, w) => Math.abs((((Math.atan2(-(X - x), -(Z - z)) - yaw + PI3) % TAU2) + TAU2) % TAU2 - Math.PI) < w; if (win.some(p => inView(...p, 0.55))) s += 1.1; for (const f of key) if (Math.hypot(f.x - x, f.z - z) > 1 && inView(f.x, f.z, 0.55)) s += { basin: 1.1, sofa: 1.15, kitchen: 0.7, bed: 0.8 }[f.k] || 0.5; for (const f of furn) if (f.k === 'table' && Math.hypot(f.x - x, f.z - z) < 1.9 && inView(f.x, f.z, 0.75)) s -= 1.6 * (1.9 - Math.hypot(f.x - x, f.z - z)); s += Math.min(dist[k], 4) * 0.08; if (s > bs) { bs = s; best = { x, z, yaw }; } } }
+    if (!best) { for (let k = 0; k < free.length; k++) if (free[k]) { const [x, z] = pos(k); if (o.r.some(q => inR(q, x, z, 0.02))) { const s = -Math.hypot(x - cx, z - cz); if (s > bs) { bs = s; best = { x, z, yaw: Math.atan2(-(cx - x), -(cz - z)) }; } } } } views.set(i, best); return best;
+  }
+  const outside = (x, z) => { const v = windows.find(k => k.open >= 0 && k.exit.rects.some(r => inR(r, x, z, 0.02))); return v ? v.exit.kind : null; };
+  return { a, fl, leaves, hitArea, boxesAll, solids, faces, windows, furn, pane, roomAt, inA, ok, nearest, path, viewOf, clear, outside, free, dist, nx, nz, pos, CS };
+}
