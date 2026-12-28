@@ -1,7 +1,8 @@
 // Dom: ściany z planu, okna, drzwi, schody, dachy w trzech stylach, meble w makiecie i meble tarasowe.
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { H, SLAB, BASE, WALL, HP, EAVE, HOUSES, FINS, BLD, wallsOf, roofOf } from './dane.js?v=1';
-import { PI, TAU, Q, rng, mix, clamp, BOX, V1, rboxL as rbox, tubeL as tube, pillow, lathe } from './bryly.js?v=1';
+import { H, SLAB, BASE, WALL, HP, EAVE, HOUSES, FINS, BLD, wallsOf, roofOf } from './dane.js?v=2';
+import { boxesOf } from './uklad.js?v=2';
+import { PI, TAU, Q, rng, mix, clamp, BOX, V1, rboxL as rbox, tubeL as tube, pillow, lathe } from './bryly.js?v=2';
 
 /* ---------- meble w makiecie (lokalnie: tył w −z, przód w +z) ---------- */
 const FAB = [0x5f7a8a, 0x8a6a55, 0x6f7f62, 0xb08a4f, 0x7a6a7e, 0x8d8f92, 0xa35d47], BED = [0x7e93a3, 0xb9a48a, 0x8fa089, 0xc4a3a0, 0x9aa0b4, 0xd0c3ae];
@@ -74,7 +75,7 @@ export function createHouses({ X, IN, glass, lite }) {
   // jedna kondygnacja; top = wysokość przekroju nad podłogą, inner = false, gdy wnętrze rysuje wnetrze.js
   function level(b, h, fl, { top = Infinity, inner = true, leaf = () => {} } = {}) {
     const y0 = BASE + fl * H, hh = H - SLAB, cut = top < hh, T = cut ? y0 + top : Infinity, F = h.fls[fl], I = IN[h.lit ? 1 : 0], S = FINS[h.fin], look = BLD[h.bld], M = FM[look.fac], r = rng(100 + h.n * 7 + fl), SR = h.stairs.r, WL = wallsOf(h, fl), inR = (x, z) => F.rects.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
-    b.top = T; b.glass = glass; b.lamp = I.lamp; b.sty = S;
+    b.top = T; b.glass = glass; b.lamp = I.lamp; b.sty = S; const FB = F.L.furn.filter(o => o.k !== 'rug').flatMap(boxesOf).filter(q => q[4] > 0.2), hitF = (x, z, w, d) => FB.some(q => x + w > q[0] && x - w < q[3] && z + d > q[2] && z - d < q[5]);   // zasłony omijają meble pod oknem
     const bx = (m, q, y, ht, c, e = 0) => b.box(m, (q[0] + q[2]) / 2, y, (q[1] + q[3]) / 2, q[2] - q[0] + e * 2, ht, q[3] - q[1] + e * 2, c), minus = (q, v) => [[q[0], q[1], q[2], v[1]], [q[0], v[3], q[2], q[3]], [q[0], v[1], v[0], v[3]], [v[2], v[1], q[2], v[3]]].filter(k => k[2] - k[0] > 0.01 && k[3] - k[1] > 0.01);
     if (!fl) h.outer[0].forEach(q => bx(X.concrete, q, 0, BASE, 0x8f8b84, -0.02)); else for (const q of minus(h.mass[1][0].map((v, i) => v + (i < 2 ? -0.05 : 0.05)), SR)) bx(X.plaster, q, y0 - SLAB, SLAB, WT);
     // podłogi
@@ -107,7 +108,7 @@ export function createHouses({ X, IN, glass, lite }) {
       const s = w.out, n = o.slide ? Math.max(2, Math.round(o.w / 1.55)) : o.w > 1.4 ? 2 : 1; outside(w, o);
       put(X.frame, w, s * 0.17, o.m, o.y0, o.y0 + 0.07, o.w, 0.09, DK); put(X.frame, w, s * 0.17, o.m, o.y1 - 0.07, o.y1, o.w, 0.09, DK); for (const k of [-1, 1]) put(X.frame, w, s * 0.17, o.m + k * (o.w / 2 - 0.035), o.y0, o.y1, 0.07, 0.09, DK); for (let i = 1; i < n; i++) put(X.frame, w, s * 0.17, o.m - o.w / 2 + (o.w / n) * i, o.y0, o.y1, 0.08, 0.08, DK);
       put(glass, w, s * 0.17, o.m, o.y0 + 0.06, o.y1 - 0.06, o.w - 0.1, 0.016, 0xffffff); if (o.w < 1.15 || /Łaz|WC|Garaż|Garderoba|Pralnia/.test(w.room.n)) return;
-      for (const k of [-1, 1]) for (let i = 0; i < 4; i++) put(I.soft, w, -s * 0.12 + (i % 2) * 0.05, o.m + k * (o.w / 2 - 0.06 - i * 0.1), 0.05, 2.55, 0.11, 0.05, S.cur);
+      for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const off = -s * 0.12 + (i % 2) * 0.05, a = o.m + k * (o.w / 2 - 0.06 - i * 0.1); if (w.ax === 'x' ? hitF(w.c + off, a, 0.035, 0.065) : hitF(a, w.c + off, 0.065, 0.035)) continue; put(I.soft, w, off, a, 0.05, 2.55, 0.11, 0.05, S.cur); }
     }
     function railing(w, o) { const s = w.out, z = s * (WALL + 0.05), wd = o.w + 0.12; put(glass, w, z, o.m, o.y0 + 0.06, 1.06, wd - 0.06, 0.016, 0xffffff); put(X.frame, w, z, o.m, 1.06, 1.1, wd, 0.045, DK); put(X.frame, w, z, o.m, o.y0, o.y0 + 0.05, wd, 0.04, DK); for (const k of [-1, 1]) put(X.frame, w, z, o.m + k * (wd / 2 - 0.02), o.y0, 1.1, 0.035, 0.035, DK); }
     function door0(w, d) {

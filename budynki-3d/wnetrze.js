@@ -1,8 +1,8 @@
 // Mieszkanie w pełnej wersji: ściany, stolarka, meble i drobiazgi widziane z wysokości oczu.
 // Meble liczone w kodzie, fotele, szafka, stoliki, lampa i rośliny z Poly Haven (CC0, lista w meble/ZRODLA.txt).
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { BASE, H, wallsOf, openingOf, styleOf } from './dane.js?v=8';
-import { CEIL, DOOR_H } from './uklad.js?v=8';
+import { BASE, H, wallsOf, openingOf, styleOf } from './dane.js?v=9';
+import { CEIL, DOOR_H } from './uklad.js?v=9';
 
 const PI = Math.PI, TAU = PI * 2, Q = PI / 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rng = s => () => ((s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d), s = Math.imul(s ^ (s >>> 12), 0x297a2d39), s ^= s >>> 15) >>> 0) / 4294967296;
@@ -143,7 +143,7 @@ export function buildInterior({ L, A, glass, U, lite, envs }) {
       b('wood', 0, 0.715, 0, p0, 0.034, p1, WOOD, { ...wd, r: 0.014, n: 2 }); W(0, 0.665, 0, p0 - 0.24, 0.05, p1 - 0.24); for (const s of [-1, 1]) for (const t of [-1, 1]) c(S.leg === 'wood' ? 'wood' : 'black', s * (p0 / 2 - 0.08), 0, t * (p1 / 2 - 0.08), 0.015, 0.027, 0.7, S.leg === 'wood' ? WOOD : INK, { ...wd, k: S.leg === 'wood' ? S.wood : 1, rx: -t * 0.06, rz: s * 0.06 });
       b('fabric', 0, 0.749, 0, Math.max(0.3, p0 * 0.32), 0.003, p1 * 0.82, 0xe9e2d2, { r: 0.001 }); bowl(0, 0.752, p1 > 1 ? 0.12 : 0.04, 0.14, S.acc[2]); fruit(0, 0.78, p1 > 1 ? 0.12 : 0.04, 6); if (Math.max(p0, p1) > 0.95) { const X = p0 >= p1 ? 0.33 : 0, Z = p0 >= p1 ? 0 : -0.3; la('ceramic', [[0.001, 0], [0.05, 0], [0.058, 0.09], [0.026, 0.2], [0.03, 0.24], [0.026, 0.24], [0.001, 0.2]], X, 0.752, Z, WHITE); mug(X - 0.13, 0.752, Z + 0.06, S.acc[1]); }
       const seat = (x, z, ry) => item(x, 0, z, ry, () => { const k = n > 4 ? 0x4a4642 : S.acc[2]; b('fabric', 0, 0.435, 0, 0.46, 0.06, 0.44, k, { r: 0.028, n: 2 }); add('fabric', grid(12, 6, (u, v) => { const an = (u - 0.5) * 1.5, R = 0.31; return [Math.sin(an) * R, 0.56 + v * 0.27 + Math.cos(an) * 0.02, 0.1 - Math.cos(an) * R - v * 0.05, u * 0.46, v * 0.27]; }), k, 0, 0, 0.001); add('fabric', grid(12, 6, (u, v) => { const an = (0.5 - u) * 1.5, R = 0.34; return [Math.sin(an) * R, 0.56 + v * 0.27 + Math.cos(an) * 0.02, 0.1 - Math.cos(an) * R - v * 0.05, u * 0.46, v * 0.27]; }), k); add('fabric', tube([-1, -0.5, 0, 0.5, 1].map(t => [Math.sin(t * 0.76) * 0.325, 0.845, 0.05 - Math.cos(t * 0.76) * 0.325]), 0.0165, 8, 20), k); add('fabric', tube([-1, -0.5, 0, 0.5, 1].map(t => [Math.sin(t * 0.76) * 0.325, 0.565, 0.1 - Math.cos(t * 0.76) * 0.325]), 0.0165, 8, 20), k); for (const e of [-1, 1]) add('fabric', tube([[e * 0.224, 0.56, -0.135], [e * 0.224, 0.7, -0.16], [e * 0.224, 0.845, -0.185]], 0.0165, 8, 8), k); for (const s of [-1, 1]) { leg(s * 0.19, 0, 0.17, 0.44, { rx: 0.09, rz: -s * -0.07 }); leg(s * 0.17, 0, -0.19, 0.6, { rx: -0.05, rz: s * 0.05 }); } });
-      const q = n / 2, side = p1 >= p0; for (let i = 0; i < q; i++) { const t = q === 1 ? 0 : (i / (q - 1) - 0.5) * ((side ? p1 : p0) - 0.5), j = () => (r() - 0.5) * 0.18; if (side) { seat(-p0 / 2 - 0.13, t, Q + j()); seat(p0 / 2 + 0.13, t, -Q + j()); } else { seat(t, -p1 / 2 - 0.13, j()); seat(t, p1 / 2 + 0.13, PI + j()); } }
+      const q = n / 2, side = p1 >= p0; for (let i = 0; i < q; i++) { const t = q === 1 ? 0 : (i / (q - 1) - 0.5) * ((side ? p1 : p0) - 0.5), j = () => (r() - 0.5) * 0.18; if (side) { seat(-p0 / 2 - 0.19, t, Q + j()); seat(p0 / 2 + 0.19, t, -Q + j()); } else { seat(t, -p1 / 2 - 0.19, j()); seat(t, p1 / 2 + 0.19, PI + j()); } }
       mdl('lampa', 0, CEIL, 0, 0.3, 1); lamp(0, 1.95, 0, 1.05);
     },
     kitchen([len]) {

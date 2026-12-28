@@ -1,8 +1,8 @@
 // Spacer po wybranym domu: wejście kamerą z makiety, chodzenie po dwóch piętrach i schodach, ogród, niebo, odbicia i cienie kontaktowe.
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { BASE, H, PLATE, FINS, byId, sunAt } from './dane.js?v=1';
-import { houseLayout, CEIL, EYE } from './uklad.js?v=1';
-import { loadAssets, buildInterior } from './wnetrze.js?v=1';
+import { BASE, H, PLATE, FINS, byId, sunAt } from './dane.js?v=2';
+import { houseLayout, CEIL, EYE } from './uklad.js?v=2';
+import { loadAssets, buildInterior } from './wnetrze.js?v=2';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, wrap = a => ((((a + PI) % TAU) + TAU) % TAU) - PI;
 export { loadAssets };
@@ -44,7 +44,7 @@ export async function createWalk(ctx, id, { onStep } = {}) {
   const BOOST = 4.6, lampA = l => mix(0.85, 1, l), eyeExp = m => clamp(1.55 / Math.pow((m >= 0 ? m : 0.6) + 0.08, 0.78), 0.55, 3) * mix(1, 0.8, U.night.value), meanOf = i => { const o = L.rooms[i], m = o && LV[o.fl].mean; return m ? m[o.i] : 0.6; };
   function ask1(v) { if (v.busy) { v.again = true; return; } v.busy = true; const E = ctx.env(), S = E.S, d = new THREE.Vector3(S.x, S.y, S.z).normalize(); v.wk.postMessage({ t: 'light', id: 0, h: E.h, sun: [d.x, d.y, d.z], sunI: S.I, sunC: E.sun.toArray(), hor: E.hor.toArray(), zen: E.sky.toArray(), sky: S.sky, boost: BOOST, lamp: E.lamp, lampA: lampA(E.lamp) }); }
   const ask = () => LV.forEach(ask1);
-  LV.forEach((v, fl) => { v.wk = new Worker(new URL('./swiatlo.js?v=1', import.meta.url)); const I = v.I; waits.push(new Promise((r, x) => { v.first = r; v.wk.onerror = e => x(new Error('swiatlo.js: ' + e.message)); }));
+  LV.forEach((v, fl) => { v.wk = new Worker(new URL('./swiatlo.js?v=2', import.meta.url)); const I = v.I; waits.push(new Promise((r, x) => { v.first = r; v.wk.onerror = e => x(new Error('swiatlo.js: ' + e.message)); }));
     v.wk.onmessage = ({ data }) => { if (data.t === 'prepared') { stats.prepared = Math.round(performance.now() - t00); return; } if (data.t === 'built') { stats.build[fl] = data; v.busy = false; ask1(v); return; } stats.light[fl] = data.ms; stats.fast = data.fast; I.lmTex.image.data.set(data.lm); I.lmTex.needsUpdate = true; data.tex.forEach((t, i) => { I.vol[i].image.data.set(t); I.vol[i].needsUpdate = true; }); v.mean = data.mean; v.busy = false; I.uni.inR.value = mix(0.8, 1.5, U.night.value); const lampE = ctx.env().lamp; I.rooms.forEach(o => o.mats.forEach(m => { if (m.userData.glow) m.emissiveIntensity = (m.userData.glow === 2 ? 2.6 : 5.5) * (o.dark ? lampA(lampE) : lampE); }));
       if (v.first) { const f = v.first; v.first = null; f(); const keys = []; for (let h = 5; h <= 21; h += lite ? 2 / 3 : 0.5) { const d = sunAt(h); if (d.y > -0.03) keys.push({ h, v: [d.x, Math.max(d.y, 0.012), d.z] }); } v.wk.postMessage({ t: 'prep', keys, h: ctx.env().h }); } else { queue = order(); quiet = 0; dim(); } ctx.moved(); if (v.again) { v.again = false; ask1(v); } }; v.wk.postMessage({ ...I.job, boost: BOOST }); });
   for (let i = 0; i < L.rooms.length; i++) { L.viewOf(i); await nextFrame(); } await Promise.all(waits);

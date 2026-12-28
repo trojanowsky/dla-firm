@@ -1,5 +1,5 @@
 // Interfejs demo: lista, filtry, karta mieszkania z rzutem, winda pięter, suwak godziny. Lista i rzuty działają też bez 3D.
-import { APTS, STATUS_NAME, wallsOf, openingOf, sunHours, facing } from './dane.js?v=8';
+import { APTS, STATUS_NAME, wallsOf, openingOf, sunHours, facing } from './dane.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nf = (v, d = 0) => v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }), zl = v => nf(v).replace(/\s/g, '\u00a0') + '\u00a0zł';
@@ -122,7 +122,7 @@ $$('[data-rot]').forEach(b => b.addEventListener('click', () => D?.rotate(+b.dat
 async function start(low = false) {
   if (starting) return; starting = true; if (!webgl()) { stage.classList.add('no3d'); return; }
   try {
-    const m = await import('./budynek.js?v=8'), d = await m.createDemo({ canvas, low, mobile: !wide.matches && matchMedia('(pointer: coarse)').matches, onHover, onLabels, onPick: pick, onLost: lost, onFirst: () => stage.classList.add('ready'), onEnv: e => { stage.style.setProperty('--stage', e.bg); stage.classList.toggle('night', e.night > 0.45); } });
+    const m = await import('./budynek.js?v=9'), d = await m.createDemo({ canvas, low, mobile: !wide.matches && matchMedia('(pointer: coarse)').matches, onHover, onLabels, onPick: pick, onLost: lost, onFirst: () => stage.classList.add('ready'), onEnv: e => { stage.style.setProperty('--stage', e.bg); stage.classList.toggle('night', e.night > 0.45); } });
     await d.init(pad(), +range.value); D = window.DEMO = d; D.walk.puck(drawPuck); if (reduce) D.rotate(0); applyFilter(); if (sel) D.select(sel); else if (open !== null) D.openFloor(open);
     sees?.disconnect(); sees = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; awakeNow(); }, { rootMargin: '80px' }); sees.observe(canvas); awakeNow();
   } catch (e) { console.error('Demo 3D nie wystartowało:', e); stage.classList.add('no3d'); D = null; }

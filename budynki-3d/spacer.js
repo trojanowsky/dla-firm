@@ -1,8 +1,8 @@
 // Spacer po wybranym mieszkaniu: wejście kamerą z makiety do środka, chodzenie, niebo za oknem, odbicia i cienie kontaktowe.
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { APTS, sunAt } from './dane.js?v=8';
-import { layout, CEIL, EYE } from './uklad.js?v=8';
-import { loadAssets, buildInterior } from './wnetrze.js?v=8';
+import { APTS, sunAt } from './dane.js?v=9';
+import { layout, CEIL, EYE } from './uklad.js?v=9';
+import { loadAssets, buildInterior } from './wnetrze.js?v=9';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, wrap = a => ((((a + PI) % TAU) + TAU) % TAU) - PI;
 export { loadAssets };
@@ -38,7 +38,7 @@ export async function createWalk(ctx, id, { onStep } = {}) {
   const shell = ctx.buildShell(a, Infinity), cut = ctx.buildShell(a, 1.35); await nextFrame(); I.group.visible = shell.visible = cut.visible = false; scene.add(I.group, shell, cut);
 
   /* ---------- światło odbite: osobny wątek ---------- */
-  step('Liczę światło w pokojach'); const wk = new Worker(new URL('./swiatlo.js?v=8', import.meta.url)); let mean = null, busyW = true, again = false, first = null, lightN = 0; const ready = new Promise((r, x) => { first = r; wk.onerror = e => x(new Error('swiatlo.js: ' + e.message)); });
+  step('Liczę światło w pokojach'); const wk = new Worker(new URL('./swiatlo.js?v=9', import.meta.url)); let mean = null, busyW = true, again = false, first = null, lightN = 0; const ready = new Promise((r, x) => { first = r; wk.onerror = e => x(new Error('swiatlo.js: ' + e.message)); });
   const BOOST = 4.6, lampA = l => mix(0.85, 1, l), eyeExp = m => clamp(1.55 / Math.pow((m >= 0 ? m : 0.6) + 0.08, 0.78), 0.55, 3) * mix(1, 0.8, U.night.value); function ask() { if (busyW) { again = true; return; } busyW = true; const E = ctx.env(), S = E.S, v = new THREE.Vector3(S.x, S.y, S.z).normalize(); wk.postMessage({ t: 'light', id: ++lightN, h: E.h, sun: [v.x, v.y, v.z], sunI: S.I, sunC: E.sun.toArray(), hor: E.hor.toArray(), zen: E.sky.toArray(), sky: S.sky, boost: BOOST, lamp: E.lamp, lampA: lampA(E.lamp) }); }
   wk.onmessage = ({ data }) => { if (data.t === 'prepared') { stats.prepared = Math.round(performance.now() - t00); return; } if (data.t === 'built') { stats.build = data; busyW = false; ask(); return; } stats.light = data.ms; stats.fast = data.fast; I.lmTex.image.data.set(data.lm); I.lmTex.needsUpdate = true; data.tex.forEach((t, i) => { I.vol[i].image.data.set(t); I.vol[i].needsUpdate = true; }); mean = data.mean; busyW = false; I.uni.inR.value = mix(0.8, 1.5, U.night.value); const lampE = ctx.env().lamp; I.rooms.forEach(o => o.mats.forEach(m => { if (m.userData.glow) m.emissiveIntensity = (m.userData.glow === 2 ? 2.6 : 5.5) * (o.dark ? lampA(lampE) : lampE); })); if (first) { const f = first; first = null; f(); const keys = []; for (let h = 5; h <= 21; h += lite ? 2 / 3 : 0.5) { const v = sunAt(h); if (v.y > -0.03) keys.push({ h, v: [v.x, Math.max(v.y, 0.012), v.z] }); } wk.postMessage({ t: 'prep', keys, h: ctx.env().h }); } else { queue = order(); quiet = 0; dim(); } ctx.moved(); if (again) { again = false; ask(); } };
   const stats = {}, t00 = performance.now(); wk.postMessage({ ...I.job, boost: BOOST }); for (let i = 0; i < a.rooms.length; i++) { L.viewOf(i); await nextFrame(); } await ready;

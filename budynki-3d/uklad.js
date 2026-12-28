@@ -1,6 +1,6 @@
 // Geometria wybranego mieszkania do spaceru: lica ścian, otwory, przeszkody, siatka przejść i szukanie drogi.
 // Czysty JS bez three.js, żeby dało się to sprawdzić testem dla wszystkich mieszkań.
-import { H, SLAB, BASE, wallsOf, openingOf } from './dane.js?v=8';
+import { H, SLAB, BASE, wallsOf, openingOf } from './dane.js?v=9';
 export const CEIL = H - SLAB - 0.018, EYE = 1.62, DOOR_H = 2.08;
 const TAU2 = Math.PI * 2, PI3 = Math.PI * 3, HALF = { party: 0.11, part: 0.05 }, inR = (r, x, z, e = 0) => x > r[0] - e && x < r[2] + e && z > r[1] - e && z < r[3] + e;
 
@@ -17,7 +17,7 @@ function foot(o) {
   const [p0, p1, p2] = o.a, half = p0 / 2;
   switch (o.k) {
     case 'kitchen': return [[-half, -0.3, half - 0.62, 0.32, 0.92], [half - 0.62, -0.3, half, 0.32, 2.3], [-half, -0.3, half - 0.62, 0.05, 2.25, 1.45]];
-    case 'table': { const l = [[-half, -p1 / 2, half, p1 / 2, 0.76, 0.7]], n = p2 / 2, side = p1 >= p0; for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - 0.5) * ((side ? p1 : p0) - 0.5); for (const s of [-1, 1]) { const x = side ? s * (half + 0.12) : t, z = side ? t : s * (p1 / 2 + 0.12); l.push([x - 0.22, z - 0.22, x + 0.22, z + 0.22, 0.82]); } } return l; }
+    case 'table': { const l = [[-half, -p1 / 2, half, p1 / 2, 0.76, 0.7]], n = p2 / 2, side = p1 >= p0; for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - 0.5) * ((side ? p1 : p0) - 0.5); for (const s of [-1, 1]) { const x = side ? s * (half + 0.18) : t, z = side ? t : s * (p1 / 2 + 0.18); l.push([x - 0.22, z - 0.22, x + 0.22, z + 0.22, 0.82]); } } return l; }
     case 'sofa': return [[-half, -0.46, half, 0.46, 0.44], [-half, -0.46, half, -0.2, 0.8]];
     case 'armchair': return [[-0.4, -0.42, 0.4, 0.42, 0.45]];
     case 'coffee': return [[-0.32, -0.46, 0.32, 0.46, 0.38, 0.3]];
@@ -39,6 +39,8 @@ function foot(o) {
 // tył mebla od środka; meble przy ścianie dosuwamy do lica
 const BACK = { kitchen: 0.3, wardrobe: 0.29, tv: 0.18, shelf: 0.17, basin: 0.23, wc: 0.27, bed: 1.07, desk: 0.3, shoes: 0.14, washer: 0.28, sofa: 0.46 };
 
+// obrysy mebla w świecie: [x0, dół, z0, x1, góra, z1]
+export const boxesOf = o => { const s = Math.sin(o.ry), c = Math.cos(o.ry); return foot(o).map(([x0, z0, x1, z1, h, y = 0]) => { const P = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => [o.x + x * c + z * s, o.z - x * s + z * c]); return [Math.min(...P.map(p => p[0])), y, Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), h, Math.max(...P.map(p => p[1]))]; }); };
 export function layout(a) {
   const fl = a.fl, inA = (x, z) => a.rects.some(r => inR(r, x, z)), roomAt = (x, z, e = 0) => a.rooms.findIndex(o => o.r.some(r => inR(r, x, z, e)));
   const solids = wallsOf(fl).map(w => {

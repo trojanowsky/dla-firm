@@ -1,6 +1,6 @@
 // Geometria domu do spaceru: lica ścian, otwory, przeszkody, siatka przejść, schody i szukanie drogi na dwóch piętrach.
 // Czysty JS bez three.js, żeby dało się to sprawdzić testem dla wszystkich domów.
-import { H, SLAB, BASE, PLATE, wallsOf, allVolumes } from './dane.js?v=1';
+import { H, SLAB, BASE, PLATE, wallsOf, allVolumes } from './dane.js?v=2';
 export const CEIL = H - SLAB - 0.018, EYE = 1.62, DOOR_H = 2.08;
 const TAU2 = Math.PI * 2, PI3 = Math.PI * 3, inR = (r, x, z, e = 0) => x > r[0] - e && x < r[2] + e && z > r[1] - e && z < r[3] + e;
 

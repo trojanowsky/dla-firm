@@ -1,5 +1,5 @@
 // Interfejs demo: plan osiedla, lista, filtry, karta domu z rzutami, wygląd do wyboru, suwak godziny. Lista, plan i rzuty działają też bez 3D.
-import { HOUSES, BLD, START, ROOFS, FACS, FINS, STATUS_NAME, PLATE, STREET, WALK, byId, priceOf, wallsOf, terraceSun, gardenShare, dropVolumes } from './dane.js?v=1';
+import { HOUSES, BLD, START, ROOFS, FACS, FINS, STATUS_NAME, PLATE, STREET, WALK, byId, priceOf, wallsOf, terraceSun, gardenShare, dropVolumes } from './dane.js?v=2';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nf = (v, d = 0) => v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }), zl = v => nf(v).replace(/\s/g, '\u00a0') + '\u00a0zł';
@@ -149,7 +149,7 @@ $$('[data-rot]').forEach(b => b.addEventListener('click', () => D?.rotate(+b.dat
 async function start(low = false) {
   if (starting) return; starting = true; if (!webgl()) { stage.classList.add('no3d'); return; }
   try {
-    const m = await import('./osiedle.js?v=1'), d = await m.createDemo({ canvas, low, mobile: !wide.matches && matchMedia('(pointer: coarse)').matches, onHover, onLabels, onPick: pick, onLost: lost, onFirst: () => stage.classList.add('ready'), onEnv: e => { stage.style.setProperty('--stage', e.bg); stage.classList.toggle('night', e.night > 0.45); } });
+    const m = await import('./osiedle.js?v=2'), d = await m.createDemo({ canvas, low, mobile: !wide.matches && matchMedia('(pointer: coarse)').matches, onHover, onLabels, onPick: pick, onLost: lost, onFirst: () => stage.classList.add('ready'), onEnv: e => { stage.style.setProperty('--stage', e.bg); stage.classList.toggle('night', e.night > 0.45); } });
     await d.init(pad(), +range.value); D = window.DEMO = d; D.walk.puck(drawPuck); if (reduce) D.rotate(0); applyFilter(); if (sel) { D.select(sel); if (lvl < 2) D.setLevel(lvl); }
     sees?.disconnect(); sees = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; awakeNow(); }, { rootMargin: '80px' }); sees.observe(canvas); awakeNow();
   } catch (e) { console.error('Demo 3D nie wystartowało:', e); stage.classList.add('no3d'); D = null; }

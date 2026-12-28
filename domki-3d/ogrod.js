@@ -1,8 +1,8 @@
 // Teren osiedla: ulica, podjazdy, ogrody, ogrodzenia, skwer ze stawem i placem zabaw, zieleń, ludzie, samochody.
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { HOUSES, PLATE, STREET, WALK, FRONT, BACK, BASE } from './dane.js?v=1';
-import { splitMesh, PI, TAU, Q, rng, mix, sstep, Batch, BOX, M4, EUL, QUA, V1, V2, COL, rboxL as rbox, tubeL as tube, pillow, lathe, loft } from './bryly.js?v=1';
-import { outdoor, bike } from './dom.js?v=1';
+import { HOUSES, PLATE, STREET, WALK, FRONT, BACK, BASE } from './dane.js?v=2';
+import { splitMesh, PI, TAU, Q, rng, mix, sstep, Batch, BOX, M4, EUL, QUA, V1, V2, COL, rboxL as rbox, tubeL as tube, pillow, lathe, loft } from './bryly.js?v=2';
+import { outdoor, bike } from './dom.js?v=2';
 
 export const POND = { x: 30.4, z: 19.6, rx: 6.1, rz: 4.5, y: -0.24 }, POOL = { x: 10.3, z: 27.6, w: 5.2, d: 2.6, y: -0.14 };
 export function createSite({ X, glass, lite, U, NOISE, scene }) {
