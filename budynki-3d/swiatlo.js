@@ -70,36 +70,69 @@ function build(d) {
   G = { charts, N, P, valid, chartOf, idx, wgt, M, NP, pv, pidx, pw, pd, PM, grids, cast, lampE, lampP, atlas, NONE, dims: d.dims, NR: d.rooms.length, r };
 }
 
-function half(v) { if (!(v > 6e-5)) return 0; if (v > 65000) v = 65000; const e = Math.floor(Math.log2(v)), m = Math.round((v / 2 ** e - 1) * 1024); return m > 1023 ? (e + 16) << 10 : ((e + 15) << 10) | m; }
-const halfS = v => (v < 0 ? 0x8000 | half(-v) : half(v));
+// float → half przez bity
+const fv = new Float32Array(1), iv = new Uint32Array(fv.buffer);
+function half(v) { fv[0] = v; const x = iv[0], g = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112; return e <= 0 ? g : e >= 31 ? g | 0x7bff : g | (e << 10) | ((x >>> 13) & 0x3ff); }
+const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-function relight({ sun, sunI, sunC, hor, zen, sky, boost, lamp, lampA, ground }) {
-  const { N, P, valid, chartOf, charts, idx, wgt, M, NP, pv, pidx, pw, pd, PM, cast, lampE, lampP, atlas, NONE, r } = G, bin = new Float32Array(BINS * 3), L = new Float32Array(N * 3), E = new Float32Array(N * 3), S = new Float32Array(N * 3), D = new Float32Array(N * 3);
-  const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  for (let e = 0; e < 6; e++) for (let q = 0; q < 16; q++) { const y = 0.09 + ((e + 0.5) / 6) * 0.91, t = ss(0, 0.65, y), a = ((q + 0.5) / 16) * TAU - PI, glow = Math.max(0, Math.sin(a) * sun[0] + Math.cos(a) * sun[2]) ** 3 * (1 - y) * 0.7 * sunI * 0.12; for (let c = 0; c < 3; c++) bin[(e * 16 + q) * 3 + c] = ((hor[c] * (1 - t) + zen[c] * t) * (sky / PI) + glow * sunC[c]) * boost; }
-  const gE = [0, 1, 2].map(c => sunI * sunC[c] * Math.max(0, sun[1]) + sky * 0.9 * (hor[c] * 0.5 + zen[c] * 0.5)); for (let c = 0; c < 3; c++) { bin[B_GROUND * 3 + c] = (gE[c] * ground[c] * boost) / PI; bin[B_TREES * 3 + c] = (gE[c] * [0.13, 0.145, 0.105][c] * boost) / PI; bin[B_BALC * 3 + c] = (gE[c] * [0.3, 0.25, 0.2][c] * 0.7 * boost) / PI; bin[B_UNDER * 3 + c] = (gE[c] * 0.17 * boost) / PI; }
+// Jedno pełne rozwiązanie (3 odbicia) dla zadanych źródeł; wynik jest liniowy względem ich jasności.
+function solve({ bin, sun = null, lampN = 0, lampA = 0 }) {
+  const { N, P, valid, chartOf, charts, idx, wgt, M, NP, pv, pidx, pw, pd, PM, cast, lampE, lampP, NONE, r } = G, L = new Float32Array(N * 3), E = new Float32Array(N * 3), S = sun ? new Float32Array(N) : null, V = new Float32Array(NP * 12);
   // plamy słońca (4 próbki na teksel)
-  if (sunI > 0.02 && sun[1] > 0.01) for (let k = 0; k < N; k++) { if (!valid[k]) continue; const c = charts[chartOf[k]], cs = c.n[0] * sun[0] + c.n[1] * sun[1] + c.n[2] * sun[2]; if (cs <= 0.01) continue; let v = 0; for (let q = 0; q < 4; q++) { const u = (r() - 0.5) / c.nu, w = (r() - 0.5) / c.nv; const h = cast(P[k * 3] + c.du[0] * u + c.dv[0] * w, P[k * 3 + 1] + c.du[1] * u + c.dv[1] * w, P[k * 3 + 2] + c.du[2] * u + c.dv[2] * w, sun[0], sun[1], sun[2]); if (h < 0 && h !== -(1 + B_UNDER)) v += 0.25; } if (v) for (let a = 0; a < 3; a++) S[k * 3 + a] = v * cs * sunI * sunC[a]; }
+  if (sun && sun[1] > 0.01) for (let k = 0; k < N; k++) { if (!valid[k]) continue; const c = charts[chartOf[k]], cs = c.n[0] * sun[0] + c.n[1] * sun[1] + c.n[2] * sun[2]; if (cs <= 0.01) continue; let v = 0; for (let q = 0; q < 4; q++) { const u = (r() - 0.5) / c.nu, w = (r() - 0.5) / c.nv; const h = cast(P[k * 3] + c.du[0] * u + c.dv[0] * w, P[k * 3 + 1] + c.du[1] * u + c.dv[1] * w, P[k * 3 + 2] + c.du[2] * u + c.dv[2] * w, sun[0], sun[1], sun[2]); if (h < 0 && h !== -(1 + B_UNDER)) v += 0.25; } S[k] = v * cs * 1.5; }
   const gather = first => { for (let k = 0; k < N; k++) { if (!valid[k]) continue; let x = 0, y = 0, z = 0; for (let m = k * M, e = m + M; m < e; m++) { const h = idx[m]; if (h === NONE) break; const w = wgt[m]; if (h < 0) { const b = (-h - 1) * 3; x += bin[b] * w; y += bin[b + 1] * w; z += bin[b + 2] * w; } else if (!first) { const b = h * 3; x += L[b] * w; y += L[b + 1] * w; z += L[b + 2] * w; } } E[k * 3] = x; E[k * 3 + 1] = y; E[k * 3 + 2] = z; } };
   const blur = () => { for (const c of charts) { if (c.kind === 'box') continue; const { nu, nv, base } = c, t = new Float32Array(nu * nv * 3); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = base + j * nu + i; let s = 0, x = 0, y = 0, z = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= nu || jj >= nv) continue; const q = base + jj * nu + ii; if (!valid[q]) continue; const w = (a ? 1 : 2) * (b ? 1 : 2); s += w; x += E[q * 3] * w; y += E[q * 3 + 1] * w; z += E[q * 3 + 2] * w; } if (s) { const o = (j * nu + i) * 3; t[o] = x / s; t[o + 1] = y / s; t[o + 2] = z / s; } } for (let q = 0; q < nu * nv; q++) if (valid[base + q]) { E[(base + q) * 3] = t[q * 3]; E[(base + q) * 3 + 1] = t[q * 3 + 1]; E[(base + q) * 3 + 2] = t[q * 3 + 2]; } } };
-  // średnie albedo pod niewidocznymi tekselami (pod meblami) = 0, bo nic tam nie dochodzi
-  for (let b = 0; b < 4; b++) { gather(b === 0); if (b === 3) break; blur(); for (let k = 0; k < N; k++) if (valid[k]) { const al = charts[chartOf[k]].al; for (let a = 0; a < 3; a++) L[k * 3 + a] = (al[a] / PI) * (E[k * 3 + a] + S[k * 3 + a] * 1.5 + lampE[0][k * 3 + a] * lamp + lampE[1][k * 3 + a] * lampA); } }
-  blur(); blur(); blur(); for (let k = 0; k < N * 3; k++) E[k] += lampE[0][k] * lamp + lampE[1][k] * lampA; blur();
-  // atlas z marginesem; puste teksele dostają kolor sąsiadów
-  const { w, h } = atlas, out = new Uint16Array(w * h * 4), mean = new Float32Array(G.NR), mc = new Float32Array(G.NR);
-  for (const c of charts) { if (c.kind === 'box') continue; const { nu, nv, base } = c, ok = valid.slice(base, base + nu * nv); let left = 0; for (let q = 0; q < ok.length; q++) if (!ok[q]) left++; else { const v = (E[(base + q) * 3] + E[(base + q) * 3 + 1] + E[(base + q) * 3 + 2]) / 3; mean[c.room] += v; mc[c.room]++; }
-    for (let p = 0; p < 40 && left; p++) { const now = ok.slice(); left = 0; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * nu + i; if (ok[q]) continue; let s = 0, x = 0, y = 0, z = 0; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= nu || jj >= nv || !ok[jj * nu + ii]) continue; const t = (base + jj * nu + ii) * 3; s++; x += E[t]; y += E[t + 1]; z += E[t + 2]; } if (s) { const t = (base + q) * 3, f = p < 3 && c.kind !== 'wall' ? 0.72 : 1; E[t] = (x / s) * f; E[t + 1] = (y / s) * f; E[t + 2] = (z / s) * f; now[q] = 1; } else left++; } ok.set(now); }
-    for (let j = -1; j <= nv; j++) for (let i = -1; i <= nu; i++) { const t = (base + Math.min(nv - 1, Math.max(0, j)) * nu + Math.min(nu - 1, Math.max(0, i))) * 3, o = ((c.ay + j) * w + c.ax0 + i) * 4; out[o] = half(E[t]); out[o + 1] = half(E[t + 1]); out[o + 2] = half(E[t + 2]); out[o + 3] = 15360; } }
-  // sondy → 3 tekstury 3D (R, G, B): średnia i kierunek
-  const [dx, dy, dz] = G.dims, tex = [0, 1, 2].map(() => new Uint16Array(dx * dy * dz * 4)), V = new Float32Array(NP * 12);
-  for (let k = 0; k < NP; k++) { if (!pv[k]) continue; const o = k * 12; for (let m = k * PM, e = m + PM; m < e; m++) { const q = pidx[m]; if (q === NONE) break; const wt = pw[m], s = q < 0 ? bin : L, b = (q < 0 ? -q - 1 : q) * 3; for (let a = 0; a < 3; a++) { const v = s[b + a] * wt; V[o + a * 4] += v; V[o + a * 4 + 1] += v * pd[m * 3]; V[o + a * 4 + 2] += v * pd[m * 3 + 1]; V[o + a * 4 + 3] += v * pd[m * 3 + 2]; } } for (let a = 0; a < 12; a++) V[o + a] += lampP[0][o + a] * lamp + lampP[1][o + a] * lampA; }
-  for (const g of G.grids) { const id = (i, j, k) => g.base + (k * g.ny + j) * g.nx + i, ok = new Uint8Array(g.nx * g.ny * g.nz); for (let q = 0; q < ok.length; q++) ok[q] = pv[g.base + q]; for (let p = 0; p < 6; p++) { const now = ok.slice(); for (let k = 0; k < g.nz; k++) for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const q = id(i, j, k); if (ok[q - g.base]) continue; let s = 0; const t = new Float32Array(12); for (const [a, b, c] of [[-1, 0, 0], [1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1], [0, 0, 1]]) { const ii = i + a, jj = j + b, kk = k + c; if (ii < 0 || jj < 0 || kk < 0 || ii >= g.nx || jj >= g.ny || kk >= g.nz) continue; const n = id(ii, jj, kk); if (!ok[n - g.base]) continue; s++; for (let y = 0; y < 12; y++) t[y] += V[n * 12 + y]; } if (s) { for (let y = 0; y < 12; y++) V[q * 12 + y] = (t[y] / s) * 0.8; now[q - g.base] = 1; } } ok.set(now); }
-    for (let k = 0; k < g.nz; k++) for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const q = id(i, j, k) * 12, o = (((g.zo + k) * dy + j) * dx + i) * 4; for (let a = 0; a < 3; a++) for (let y = 0; y < 4; y++) tex[a][o + y] = halfS(V[q + a * 4 + y]); } }
-  for (let i = 0; i < mean.length; i++) mean[i] /= mc[i] || 1;
-  return { lm: out, tex, mean };
+  for (let b = 0; b < 4; b++) { gather(b === 0); if (b === 3) break; blur(); for (let k = 0; k < N; k++) if (valid[k]) { const al = charts[chartOf[k]].al, sk = S ? S[k] : 0; for (let a = 0; a < 3; a++) L[k * 3 + a] = (al[a] / PI) * (E[k * 3 + a] + sk + lampE[0][k * 3 + a] * lampN + lampE[1][k * 3 + a] * lampA); } }
+  blur(); blur(); blur(); for (let k = 0; k < N * 3; k++) E[k] += lampE[0][k] * lampN + lampE[1][k] * lampA; blur();
+  // średnie w pokojach, potem puste teksele dostają kolor sąsiadów
+  const mean = new Float32Array(G.NR * 3), mc = new Float32Array(G.NR);
+  for (const c of charts) { if (c.kind === 'box') continue; const { nu, nv, base } = c, ok = valid.slice(base, base + nu * nv); let left = 0; for (let q = 0; q < ok.length; q++) if (!ok[q]) left++; else { for (let a = 0; a < 3; a++) mean[c.room * 3 + a] += E[(base + q) * 3 + a]; mc[c.room]++; }
+    for (let p = 0; p < 40 && left; p++) { const now = ok.slice(); left = 0; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * nu + i; if (ok[q]) continue; let s = 0, x = 0, y = 0, z = 0; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= nu || jj >= nv || !ok[jj * nu + ii]) continue; const t = (base + jj * nu + ii) * 3; s++; x += E[t]; y += E[t + 1]; z += E[t + 2]; } if (s) { const t = (base + q) * 3, f = p < 3 && c.kind !== 'wall' ? 0.72 : 1; E[t] = (x / s) * f; E[t + 1] = (y / s) * f; E[t + 2] = (z / s) * f; now[q] = 1; } else left++; } ok.set(now); } }
+  for (let i = 0; i < G.NR; i++) for (let a = 0; a < 3; a++) mean[i * 3 + a] /= (mc[i] || 1) * 3;
+  // sondy: średnia i kierunek
+  for (let k = 0; k < NP; k++) { if (!pv[k]) continue; const o = k * 12; for (let m = k * PM, e = m + PM; m < e; m++) { const q = pidx[m]; if (q === NONE) break; const wt = pw[m], s = q < 0 ? bin : L, b = (q < 0 ? -q - 1 : q) * 3; for (let a = 0; a < 3; a++) { const v = s[b + a] * wt; V[o + a * 4] += v; V[o + a * 4 + 1] += v * pd[m * 3]; V[o + a * 4 + 2] += v * pd[m * 3 + 1]; V[o + a * 4 + 3] += v * pd[m * 3 + 2]; } } for (let a = 0; a < 12; a++) V[o + a] += lampP[0][o + a] * lampN + lampP[1][o + a] * lampA; }
+  for (const g of G.grids) { const id = (i, j, k) => g.base + (k * g.ny + j) * g.nx + i, ok = new Uint8Array(g.nx * g.ny * g.nz); for (let q = 0; q < ok.length; q++) ok[q] = pv[g.base + q]; for (let p = 0; p < 6; p++) { const now = ok.slice(); let left = 0; for (let k = 0; k < g.nz; k++) for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const q = id(i, j, k); if (ok[q - g.base]) continue; left++; let s = 0; const t = new Float32Array(12); for (const [a, b, c] of [[-1, 0, 0], [1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1], [0, 0, 1]]) { const ii = i + a, jj = j + b, kk = k + c; if (ii < 0 || jj < 0 || kk < 0 || ii >= g.nx || jj >= g.ny || kk >= g.nz) continue; const n = id(ii, jj, kk); if (!ok[n - g.base]) continue; s++; for (let y = 0; y < 12; y++) t[y] += V[n * 12 + y]; } if (s) { for (let y = 0; y < 12; y++) V[q * 12 + y] = (t[y] / s) * 0.8; now[q - g.base] = 1; } } if (!left) break; ok.set(now); } }
+  return { E, V, mean };
+}
+
+/* ---------- składniki: niebo przy horyzoncie, niebo w zenicie, ziemia i drzewa, lampy, słońce o danej godzinie ---------- */
+const GROUND = c => [[B_GROUND, [0.19, 0.19, 0.15][c]], [B_TREES, [0.13, 0.145, 0.105][c]], [B_BALC, [0.3, 0.25, 0.2][c] * 0.7], [B_UNDER, 0.17]];
+const skyY = e => 0.09 + ((e + 0.5) / 6) * 0.91;
+function binsOf({ hor = 0, zen = 0, gnd = 0, sun = null }) {   // promieniowanie z każdego kierunku dla jednostkowych źródeł
+  const bin = new Float32Array(BINS * 3); for (let e = 0; e < 6; e++) for (let q = 0; q < 16; q++) { const y = skyY(e), t = ss(0, 0.65, y), a = ((q + 0.5) / 16) * TAU - PI, glow = sun ? Math.max(0, Math.sin(a) * sun[0] + Math.cos(a) * sun[2]) ** 3 * (1 - y) * 0.7 * 0.12 * G.boost : 0; for (let c = 0; c < 3; c++) bin[(e * 16 + q) * 3 + c] = hor * (1 - t) + zen * t + glow; }
+  if (gnd) for (let c = 0; c < 3; c++) for (const [b, v] of GROUND(c)) bin[b * 3 + c] = (v * gnd) / PI; return bin;
+}
+let keys = [], jobs = [], pre = null, running = false;
+function prepare(d) {   // liczone w tle, po kawałku; w przerwach odpowiadamy na zmiany godziny
+  pre = { ready: false }; keys = d.keys.map(k => ({ ...k, r: null })); const near = [...keys].sort((a, b) => Math.abs(a.h - d.h) - Math.abs(b.h - d.h)), none = new Float32Array(BINS * 3);
+  jobs = [() => { pre.hor = solve({ bin: binsOf({ hor: 1 }) }); }, () => { pre.zen = solve({ bin: binsOf({ zen: 1 }) }); }, () => { pre.gnd = solve({ bin: binsOf({ gnd: 1 }) }); }, () => { pre.lampN = solve({ bin: none, lampN: 1 }); }, () => { pre.lampA = solve({ bin: none, lampA: 1 }); pre.ready = true; }, ...near.map(k => () => { k.r = solve({ bin: binsOf({ sun: k.v }), sun: k.v }); })];
+  if (!running) { running = true; setTimeout(step, 0); }
+}
+function step() { const j = jobs.shift(); if (!j) { running = false; postMessage({ t: 'prepared' }); return; } j(); setTimeout(step, 0); }
+
+function relight(d) {
+  const { sun, sunI, sunC, hor, zen, sky, boost, lamp, lampA } = d, gE = [0, 1, 2].map(c => (sunI * sunC[c] * Math.max(0, sun[1]) + sky * 0.9 * (hor[c] * 0.5 + zen[c] * 0.5)) * boost), sk = [0, 1, 2].map(c => (sky / PI) * boost), sI = [0, 1, 2].map(c => sunI * sunC[c]); G.boost = boost;
+  const T = [], on = sunI > 0.02 && sun[1] > 0.01; let fast = !!pre?.ready;
+  if (fast) { T.push([pre.hor, hor.map((v, c) => v * sk[c])], [pre.zen, zen.map((v, c) => v * sk[c])], [pre.gnd, gE], [pre.lampN, [lamp, lamp, lamp]], [pre.lampA, [lampA, lampA, lampA]]); if (on) { let b = keys.findIndex(k => k.h > d.h); if (b < 0) b = keys.length - 1; const p = keys[Math.max(0, b - 1)], q = keys[b], w = q.h > p.h ? Math.min(1, Math.max(0, (d.h - p.h) / (q.h - p.h))) : 0; if (p.r && q.r) { T.push([p.r, sI.map(v => v * (1 - w))], [q.r, sI.map(v => v * w)]); } else fast = false; } }
+  if (!fast) {   // zanim składniki będą gotowe: pełne liczenie dla tej jednej godziny
+    const bin = new Float32Array(BINS * 3), h1 = binsOf({ hor: 1 }), z1 = binsOf({ zen: 1 }), g1 = binsOf({ gnd: 1 }), s1 = on ? binsOf({ sun }) : null; for (let b = 0; b < BINS; b++) for (let c = 0; c < 3; c++) { const o = b * 3 + c; bin[o] = h1[o] * hor[c] * sk[c] + z1[o] * zen[c] * sk[c] + g1[o] * gE[c]; }
+    T.length = 0; T.push([solve({ bin, lampN: lamp, lampA }), [1, 1, 1]]); if (on) T.push([solve({ bin: s1, sun }), sI]);
+  }
+  return { ...mixAll(T), fast };
+}
+function mixAll(T) {   // suma składników od razu do tekstur
+  const { atlas, src, vsrc, dims, NR } = G, { w, h } = atlas, lm = new Uint16Array(w * h * 4), tex = [0, 1, 2].map(() => new Uint16Array(dims[0] * dims[1] * dims[2] * 4)), mean = new Float32Array(NR), t = T.filter(q => q[1][0] + q[1][1] + q[1][2] > 1e-6), n = t.length;
+  for (let p = 0; p < src.length; p++) { const k = src[p]; if (k < 0) continue; const o = p * 4, b = k * 3; for (let c = 0; c < 3; c++) { let v = 0; for (let i = 0; i < n; i++) v += t[i][0].E[b + c] * t[i][1][c]; lm[o + c] = half(v); } lm[o + 3] = 15360; }
+  for (let p = 0; p < vsrc.length; p++) { const k = vsrc[p]; if (k < 0) continue; const o = p * 4, b = k * 12; for (let c = 0; c < 3; c++) for (let y = 0; y < 4; y++) { let v = 0; for (let i = 0; i < n; i++) v += t[i][0].V[b + c * 4 + y] * t[i][1][c]; tex[c][o + y] = half(v); } }
+  for (let i = 0; i < NR; i++) for (let c = 0; c < 3; c++) for (const q of t) mean[i] += q[0].mean[i * 3 + c] * q[1][c]; return { lm, tex, mean };
 }
 onmessage = ({ data }) => {
   const t = performance.now();
-  if (data.t === 'build') { build(data); postMessage({ t: 'built', ms: performance.now() - t, texels: G.N, probes: G.NP }); }
+  if (data.t === 'build') {
+    build(data); G.boost = data.boost; const { w, h } = G.atlas, [dx, dy, dz] = G.dims; G.src = new Int32Array(w * h).fill(-1); G.vsrc = new Int32Array(dx * dy * dz).fill(-1);
+    for (const c of G.charts) if (c.kind !== 'box') for (let j = -1; j <= c.nv; j++) for (let i = -1; i <= c.nu; i++) G.src[(c.ay + j) * w + c.ax0 + i] = c.base + Math.min(c.nv - 1, Math.max(0, j)) * c.nu + Math.min(c.nu - 1, Math.max(0, i));
+    for (const g of G.grids) for (let k = 0; k < g.nz; k++) for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) G.vsrc[((g.zo + k) * dy + j) * dx + i] = g.base + (k * g.ny + j) * g.nx + i;
+    postMessage({ t: 'built', ms: performance.now() - t, texels: G.N, probes: G.NP });
+  } else if (data.t === 'prep') prepare(data);
   else { const o = relight(data); postMessage({ t: 'light', id: data.id, ms: performance.now() - t, ...o }, [o.lm.buffer, ...o.tex.map(x => x.buffer)]); }
 };

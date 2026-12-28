@@ -1,6 +1,6 @@
 // Geometria wybranego mieszkania do spaceru: lica ścian, otwory, przeszkody, siatka przejść i szukanie drogi.
 // Czysty JS bez three.js, żeby dało się to sprawdzić testem dla wszystkich mieszkań.
-import { H, SLAB, wallsOf, openingOf } from './dane.js';
+import { H, SLAB, BASE, wallsOf, openingOf } from './dane.js?v=8';
 export const CEIL = H - SLAB - 0.018, EYE = 1.62, DOOR_H = 2.08;
 const TAU2 = Math.PI * 2, PI3 = Math.PI * 3, HALF = { party: 0.11, part: 0.05 }, inR = (r, x, z, e = 0) => x > r[0] - e && x < r[2] + e && z > r[1] - e && z < r[3] + e;
 
@@ -21,15 +21,15 @@ function foot(o) {
     case 'sofa': return [[-half, -0.46, half, 0.46, 0.44], [-half, -0.46, half, -0.2, 0.8]];
     case 'armchair': return [[-0.4, -0.42, 0.4, 0.42, 0.45]];
     case 'coffee': return [[-0.32, -0.46, 0.32, 0.46, 0.38, 0.3]];
-    case 'tv': return [[-half * 1.2, -0.18, half * 1.2, 0.18, 0.45]];
-    case 'plant': return [[-0.2, -0.2, 0.2, 0.2, 0.45]];
+    case 'tv': return [[-half * 1.25, -0.18, half * 1.25, 0.18, 0.45]];
+    case 'plant': { const r = Math.min(0.2, (p0 || 0.42) * 0.9); return [[-r, -r, r, r, 0.45], [-(p0 || 0.42) * 0.8, -(p0 || 0.42) * 0.8, (p0 || 0.42) * 0.8, (p0 || 0.42) * 0.8, p0 > 0.25 ? 1.75 : 1, 0.6]]; }
     case 'bed': { const w = p0 || 1.6, l = [[-w / 2 - 0.04, -1.06, w / 2 + 0.04, 1.05, 0.58]]; if (w > 1.2) for (const s of [-1, 1]) l.push([s * (w / 2 + 0.3) - 0.22, -1.04, s * (w / 2 + 0.3) + 0.22, -0.62, 0.5]); return l; }
     case 'wardrobe': return [[-half, -0.29, half, 0.31, 2.4]];
     case 'shelf': return [[-half, -0.17, half, 0.17, 1.95]];
     case 'desk': return [[-0.6, -0.3, 0.6, 0.3, 0.74, 0.68], [-0.26, 0.28, 0.26, 0.8, 0.9]];
     case 'bath': return [[-half, -0.37, half, 0.37, 0.56]];
     case 'shower': return [[-0.44, -0.44, 0.46, 0.44, 0.05]];
-    case 'wc': return [[-0.19, -0.27, 0.19, 0.33, 0.42]];
+    case 'wc': return [[-0.19, -0.13, 0.19, 0.42, 0.44], [-0.32, -0.27, 0.43, -0.12, 1.14]];
     case 'basin': return [[-0.42, -0.23, 0.42, 0.24, 0.86]];
     case 'washer': return [[-0.3, -0.28, 0.3, 0.3, 0.86]];
     case 'shoes': return [[-0.45, -0.14, 0.45, 0.2, 0.5]];
@@ -65,7 +65,7 @@ export function layout(a) {
   // meble: dosunięcie do ściany i obrysy w świecie
   const furn = a.L.furn.map(o => {
     const f = { ...o, room: roomAt(o.x, o.z) }, s = Math.sin(o.ry), c = Math.cos(o.ry), b = BACK[o.k], bx = -s, bz = -c;   // kierunek tyłu
-    if (b && Math.abs(Math.abs(s) - Math.abs(c)) > 0.9) { const ax = Math.abs(bx) > 0.5 ? 'x' : 'z', dir = Math.sign(ax === 'x' ? bx : bz), p = ax === 'x' ? o.x : o.z, t = ax === 'x' ? o.z : o.x; let best = null; for (const q of faces) if (q.ax === ax && q.side === -dir && t > q.s - 0.05 && t < q.e + 0.05) { const g = (q.c - p) * dir - b; if (g > -0.3 && g < 0.3 && (best === null || Math.abs(g) < Math.abs(best))) best = g; } if (best !== null) { if (ax === 'x') f.x += dir * (best - 0.004); else f.z += dir * (best - 0.004); f.wall = true; } }
+    if (b && Math.abs(Math.abs(s) - Math.abs(c)) > 0.9) { const ax = Math.abs(bx) > 0.5 ? 'x' : 'z', dir = Math.sign(ax === 'x' ? bx : bz), p = ax === 'x' ? o.x : o.z, t = ax === 'x' ? o.z : o.x, hw = (o.a[0] || 0.6) / 2 - 0.04; let best = null; for (const q of faces) if (q.ax === ax && q.side === -dir && t + hw > q.s + 0.03 && t - hw < q.e - 0.03) { const g = (q.c - p) * dir - b; if (g > -0.3 && g < 0.3 && (best === null || g < best)) best = g; } if (best !== null) { if (ax === 'x') f.x += dir * (best - 0.004); else f.z += dir * (best - 0.004); f.wall = true; } }
     f.boxes = foot(o).map(([x0, z0, x1, z1, h, y = 0]) => { const P = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => [f.x + x * c + z * s, f.z - x * s + z * c]); return [Math.min(...P.map(p => p[0])), y, Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), h, Math.max(...P.map(p => p[1]))]; });
     return f;
   });
@@ -79,44 +79,97 @@ export function layout(a) {
   for (const f of faces) for (const h of f.holes) { if (h.kind !== 'door' || leaves.has(h)) continue; const x = f.ax === 'x', q = f.q, m = (h.a + h.b) / 2, w = h.b - h.a, th = q.hi - q.lo, wc = (q.lo + q.hi) / 2; let best = null, bc = 1e9;
     for (const s of [-1, 1]) for (const e of [0, 1]) { const T0 = e ? h.b - 0.02 : h.a + 0.02, face = wc + (s * th) / 2, t0 = T0 - 0.04, t1 = T0 + 0.04, u0 = Math.min(face, face + s * w), u1 = Math.max(face, face + s * w), rect = x ? [u0, t0, u1, t1] : [t0, u0, t1, u1]; let blocked = 0; for (let i = 0; i < 10; i++) { const u = face + s * w * ((i + 0.5) / 10), p = x ? [u, T0] : [T0, u]; if (!inA(...p)) blocked += 1; if (solids.some(g => g !== q && inside(g, ...p))) blocked += 2; } const near = solids.some(g => g !== q && g.ax !== q.ax && Math.abs((g.lo + g.hi) / 2 - T0) < 0.45) ? 0 : 0.6, r = roomAt(...(x ? [face + s * 0.3, m] : [m, face + s * 0.3])), cost = blocked + hitArea([rect[0] - 0.05, rect[1] - 0.05, rect[2] + 0.05, rect[3] + 0.05]) * 24 + near + (/Hol|Salon/.test(a.rooms[Math.max(0, r)].n) ? 0.35 : 0); if (cost < bc) { bc = cost; best = { s, e, T0, face, rect, x, w }; } } leaves.set(h, best); }
   const slabs = [...leaves.values()].map(v => v.rect);
+  // zasłony po bokach okien; przy meblach pod samym oknem ich nie ma
+  const curtains = []; for (const v of windows) { const { w, o } = v, f = faces.find(q => q.q === v.q), x = v.ax === 'x', inn = w.c - w.out * 0.04, off = inn - w.out * 0.1; if (o.w < 1 || /Łazienka/.test(a.rooms[v.room].n)) continue; const cw = 0.4, side = [Math.max(f.s + 0.06, o.m - o.w / 2 - 0.34), Math.min(f.e - 0.06, o.m + o.w / 2 + 0.34)]; for (const e of [0, 1]) { const t0 = e ? side[1] - cw : side[0], r = x ? [off - 0.06, t0, off + 0.06, t0 + cw] : [t0, off - 0.06, t0 + cw, off + 0.06]; if (hitArea(r) < 0.002 && !slabs.some(s => s[0] < r[2] && s[2] > r[0] && s[1] < r[3] && s[3] > r[1])) curtains.push({ v, e, t0, cw, off, side, rect: r }); } }
 
-  /* ---------- siatka przejść ---------- */
-  const CS = 0.07, RW = 0.19, RF = 0.15, all = [...a.rects, ...windows.flatMap(v => (v.exit ? v.exit.rects : []))], gx = Math.min(...all.map(r => r[0])) - 0.2, gz = Math.min(...all.map(r => r[1])) - 0.2, nx = Math.ceil((Math.max(...all.map(r => r[2])) + 0.2 - gx) / CS), nz = Math.ceil((Math.max(...all.map(r => r[3])) + 0.2 - gz) / CS);
-  const free = new Uint8Array(nx * nz), dist = new Float32Array(nx * nz);
+  const glassWalls = furn.filter(o => o.k === 'shower').map(o => { const c = Math.cos(o.ry), n = Math.sin(o.ry), P = [[0.42, -0.45], [0.46, 0.45]].map(([x, z]) => [o.x + x * c + z * n, o.z - x * n + z * c]); return [Math.min(P[0][0], P[1][0]), Math.min(P[0][1], P[1][1]), Math.max(P[0][0], P[1][0]), Math.max(P[0][1], P[1][1])]; });
+  const thin = [...slabs, ...curtains.map(c => c.rect), ...glassWalls];   // drzwi, zasłony i szyba prysznica: kamera w nie nie wchodzi
+
+  /* ---------- siatki przejść: chodzenie między meblami i lot nad niskimi meblami ---------- */
+  const CS = 0.07, all = [...a.rects, ...windows.flatMap(v => (v.exit ? v.exit.rects : []))], gx = Math.min(...all.map(r => r[0])) - 0.2, gz = Math.min(...all.map(r => r[1])) - 0.2, nx = Math.ceil((Math.max(...all.map(r => r[2])) + 0.2 - gx) / CS), nz = Math.ceil((Math.max(...all.map(r => r[3])) + 0.2 - gz) / CS);
   const pane = (v, i) => { const l = v.o.m - v.o.w / 2 + (v.o.w / v.n) * i; return [l, l + v.o.w / v.n]; };
-  function fill() {
-    const blocks = [];
-    for (const q of solids) { const gaps = q.holes.filter(h => h.kind === 'door' || h.kind === 'pass').map(h => [h.a, h.b]); const v = windows.find(k => k.q === q); if (v && v.open >= 0) { const p = pane(v, v.open); gaps.push([p[0] + 0.03, p[1] - 0.03]); } gaps.sort((m, n) => m[0] - n[0]); let c = q.s; for (const g of [...gaps, null]) { const e = g ? g[0] : q.e; if (e > c) blocks.push(q.ax === 'x' ? [q.lo - RW, c - RW * 0.75, q.hi + RW, e + RW * 0.75] : [c - RW * 0.75, q.lo - RW, e + RW * 0.75, q.hi + RW]); if (g) c = g[1]; } }
-    for (const f of furn) for (const b of f.boxes) if (b[1] < 1.3 && b[4] > 0.12) blocks.push([b[0] - RF, b[2] - RF, b[3] + RF, b[5] + RF]); for (const b of out) blocks.push([b[0] - RF, b[1] - RF, b[2] + RF, b[3] + RF]);
-    const areas = [...a.rects.map(r => [r[0] - 0.02, r[1] - 0.02, r[2] + 0.02, r[3] + 0.02])]; for (const v of windows) if (v.open >= 0) { for (const r of v.exit.rects) areas.push([r[0] + 0.12, r[1] + 0.12, r[2] - 0.12, r[3] - 0.12]); const p = pane(v, v.open), z0 = v.w.c - v.w.out * 0.3, z1 = v.w.c + v.w.out * 0.75; areas.push(v.ax === 'z' ? [p[0], Math.min(z0, z1), p[1], Math.max(z0, z1)] : [Math.min(z0, z1), p[0], Math.max(z0, z1), p[1]]); }
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = gx + (i + 0.5) * CS, z = gz + (j + 0.5) * CS; free[j * nx + i] = areas.some(r => inR(r, x, z)) && !blocks.some(r => inR(r, x, z)) ? 1 : 0; }
+  const cell = (x, z) => { const i = Math.floor((x - gx) / CS), j = Math.floor((z - gz) / CS); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; }, pos = k => [gx + ((k % nx) + 0.5) * CS, gz + (Math.floor(k / nx) + 0.5) * CS];
+  function grid(fly) {
+    const free = new Uint8Array(nx * nz), dist = new Float32Array(nx * nz), RW = fly ? 0.17 : 0.19, RF = fly ? 0.13 : 0.15;
+    function fill() {
+      const blocks = [];
+      for (const q of solids) { const gaps = q.holes.filter(h => h.kind === 'door' || h.kind === 'pass').map(h => [h.a, h.b]); const v = windows.find(k => k.q === q); if (v && v.open >= 0) { const p = pane(v, v.open); gaps.push([p[0] + 0.03, p[1] - 0.03]); } gaps.sort((m, n) => m[0] - n[0]); let c = q.s; for (const g of [...gaps, null]) { const e = g ? g[0] : q.e; if (e > c) blocks.push(q.ax === 'x' ? [q.lo - RW, c - RW * 0.75, q.hi + RW, e + RW * 0.75] : [c - RW * 0.75, q.lo - RW, e + RW * 0.75, q.hi + RW]); if (g) c = g[1]; } }
+      for (const f of furn) for (const b of f.boxes) if (fly ? b[1] < 1.95 && b[4] > 1.3 : b[1] < 1.3 && b[4] > 0.12) blocks.push([b[0] - RF, b[2] - RF, b[3] + RF, b[5] + RF]); for (const b of thin) blocks.push([b[0] - 0.09, b[1] - 0.09, b[2] + 0.09, b[3] + 0.09]); if (!fly) for (const b of out) blocks.push([b[0] - RF, b[1] - RF, b[2] + RF, b[3] + RF]);
+      const areas = [...a.rects.map(r => [r[0] - 0.02, r[1] - 0.02, r[2] + 0.02, r[3] + 0.02])]; for (const v of windows) if (v.open >= 0) { for (const r of v.exit.rects) areas.push([r[0] + 0.12, r[1] + 0.12, r[2] - 0.12, r[3] - 0.12]); const p = pane(v, v.open), z0 = v.w.c - v.w.out * 0.3, z1 = v.w.c + v.w.out * 0.75; areas.push(v.ax === 'z' ? [p[0], Math.min(z0, z1), p[1], Math.max(z0, z1)] : [Math.min(z0, z1), p[0], Math.max(z0, z1), p[1]]); }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = gx + (i + 0.5) * CS, z = gz + (j + 0.5) * CS; free[j * nx + i] = areas.some(r => inR(r, x, z)) && !blocks.some(r => inR(r, x, z)) ? 1 : 0; }
+    }
+    const flood = k0 => { const seen = new Uint8Array(nx * nz), st = [k0]; seen[k0] = 1; while (st.length) { const k = st.pop(), i = k % nx; for (const d of [i ? -1 : 0, i < nx - 1 ? 1 : 0, -nx, nx]) { const n = k + d; if (d && n >= 0 && n < nx * nz && free[n] && !seen[n]) { seen[n] = 1; st.push(n); } } } return seen; };
+    fill(); const biggest = () => { let best = null, bc = 0; const done = new Uint8Array(nx * nz); for (let k = 0; k < nx * nz; k++) if (free[k] && !done[k]) { const s = flood(k); let c = 0; for (let m = 0; m < s.length; m++) if (s[m]) { done[m] = 1; c++; } if (c > bc) { bc = c; best = s; } } return best; };
+    // skrzydło balkonowe, które da się otworzyć i przejść
+    if (!fly) for (const v of windows) if (v.exit) { let best = -1, bc = 0; for (let i = v.n - 1; i >= 0; i--) { v.open = i; fill(); const s = biggest(); let c = 0; for (let k = 0; k < s.length; k++) if (s[k]) { const [x, z] = pos(k); if (v.exit.rects.some(r => inR(r, x, z))) c++; } if (c > bc * 1.15) { bc = c; best = i; } } v.open = bc > 40 ? best : -1; fill(); }
+    const main = biggest(); for (let k = 0; k < free.length; k++) if (!main[k]) free[k] = 0;
+    // odległość od przeszkód, żeby droga szła środkiem przejścia
+    for (let k = 0; k < free.length; k++) dist[k] = free[k] ? 9 : 0; for (let p = 0; p < 2; p++) for (let q = 0; q < nx * nz; q++) { const k = p ? nx * nz - 1 - q : q, s = p ? -1 : 1, i = k % nx; if (!free[k]) continue; for (const [d, w] of [[-1, 1], [-nx, 1], [-nx - 1, 1.41], [-nx + 1, 1.41]]) { const n = k - s * -d, ni = ((n % nx) + nx) % nx; if (n >= 0 && n < nx * nz && Math.abs(ni - i) <= 1) dist[k] = Math.min(dist[k], dist[n] + w); else dist[k] = Math.min(dist[k], w); } }
+    const ok = (x, z) => { const k = cell(x, z); return k >= 0 && free[k] === 1; };
+    const nearest = (x, z, max = 3) => { if (ok(x, z)) return [x, z]; let b = null, bd = max * max; const R = Math.ceil(max / CS), i0 = Math.floor((x - gx) / CS), j0 = Math.floor((z - gz) / CS); for (let j = Math.max(0, j0 - R); j <= Math.min(nz - 1, j0 + R); j++) for (let i = Math.max(0, i0 - R); i <= Math.min(nx - 1, i0 + R); i++) if (free[j * nx + i]) { const p = pos(j * nx + i), d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; b = p; } } return b; };
+    const clear = (x0, z0, x1, z1, m = 0) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (CS * 0.5)); for (let i = 0; i <= n; i++) { const k = cell(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n); if (k < 0 || !free[k] || dist[k] < m) return false; } return true; };
+    function path(x0, z0, x1, z1) {   // A* z karą za bliskość ścian, potem wyprostowanie
+      const s = nearest(x0, z0), t = nearest(x1, z1); if (!s || !t) return null; const S = cell(...s), T = cell(...t), g = new Float32Array(nx * nz).fill(1e9), from = new Int32Array(nx * nz).fill(-1), tx = T % nx, tz = Math.floor(T / nx), h = k => Math.hypot((k % nx) - tx, Math.floor(k / nx) - tz), heap = [[h(S), S]]; g[S] = 0;
+      const push = e => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, popMin = () => { const r = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return r; };
+      const closed = new Uint8Array(nx * nz); while (heap.length) { const [, k] = popMin(); if (closed[k]) continue; closed[k] = 1; if (k === T) break; const i = k % nx; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if ((!dx && !dz) || i + dx < 0 || i + dx >= nx) continue; const n = k + dz * nx + dx; if (n < 0 || n >= nx * nz || !free[n] || closed[n] || (dx && dz && (!free[k + dx] || !free[k + dz * nx]))) continue; const c = g[k] + Math.hypot(dx, dz) * (1 + 1.6 / (1 + dist[n])); if (c < g[n]) { g[n] = c; from[n] = k; push([c + h(n), n]); } } }
+      if (from[T] < 0 && T !== S) return null; const pts = []; for (let k = T; k >= 0; k = from[k]) pts.push(pos(k)); pts.reverse(); pts[0] = s; pts[pts.length - 1] = t;
+      const res = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !clear(...pts[i], ...pts[j], j === pts.length - 1 || i === 0 ? 0 : 2)) j--; res.push(pts[j]); i = j; } return res;
+    }
+    return { free, dist, ok, nearest, clear, path };
   }
-  const cell = (x, z) => { const i = Math.floor((x - gx) / CS), j = Math.floor((z - gz) / CS); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; }, pos = k => [gx + ((k % nx) + 0.5) * CS, gz + (Math.floor(k / nx) + 0.5) * CS], ok = (x, z) => { const k = cell(x, z); return k >= 0 && free[k] === 1; };
-  const flood = k0 => { const seen = new Uint8Array(nx * nz), st = [k0]; seen[k0] = 1; while (st.length) { const k = st.pop(), i = k % nx; for (const d of [i ? -1 : 0, i < nx - 1 ? 1 : 0, -nx, nx]) { const n = k + d; if (d && n >= 0 && n < nx * nz && free[n] && !seen[n]) { seen[n] = 1; st.push(n); } } } return seen; };
-  // skrzydło, które da się otworzyć i przejść
-  fill(); const biggest = () => { let best = null, bc = 0; const done = new Uint8Array(nx * nz); for (let k = 0; k < nx * nz; k++) if (free[k] && !done[k]) { const s = flood(k); let c = 0; for (let m = 0; m < s.length; m++) if (s[m]) { done[m] = 1; c++; } if (c > bc) { bc = c; best = s; } } return best; };
-  for (const v of windows) if (v.exit) { let best = -1, bc = 0; for (let i = v.n - 1; i >= 0; i--) { v.open = i; fill(); const s = biggest(); let c = 0; for (let k = 0; k < s.length; k++) if (s[k]) { const [x, z] = pos(k); if (v.exit.rects.some(r => inR(r, x, z))) c++; } if (c > bc * 1.15) { bc = c; best = i; } } v.open = bc > 40 ? best : -1; fill(); }
-  const main = biggest(); for (let k = 0; k < free.length; k++) if (!main[k]) free[k] = 0;
-  // odległość od przeszkód, żeby droga szła środkiem przejścia
-  for (let k = 0; k < free.length; k++) dist[k] = free[k] ? 9 : 0; for (let p = 0; p < 2; p++) for (let q = 0; q < nx * nz; q++) { const k = p ? nx * nz - 1 - q : q, s = p ? -1 : 1, i = k % nx; if (!free[k]) continue; for (const [d, w] of [[-1, 1], [-nx, 1], [-nx - 1, 1.41], [-nx + 1, 1.41]]) { const n = k - s * -d, ni = ((n % nx) + nx) % nx; if (n >= 0 && n < nx * nz && Math.abs(ni - i) <= 1) dist[k] = Math.min(dist[k], dist[n] + w); else dist[k] = Math.min(dist[k], w); } }
-  const nearest = (x, z, max = 3) => { if (ok(x, z)) return [x, z]; let b = null, bd = max * max; const R = Math.ceil(max / CS), i0 = Math.floor((x - gx) / CS), j0 = Math.floor((z - gz) / CS); for (let j = Math.max(0, j0 - R); j <= Math.min(nz - 1, j0 + R); j++) for (let i = Math.max(0, i0 - R); i <= Math.min(nx - 1, i0 + R); i++) if (free[j * nx + i]) { const p = pos(j * nx + i), d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; b = p; } } return b; };
-  const clear = (x0, z0, x1, z1, m = 0) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (CS * 0.5)); for (let i = 0; i <= n; i++) { const k = cell(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n); if (k < 0 || !free[k] || dist[k] < m) return false; } return true; };
-  function path(x0, z0, x1, z1) {   // A* z karą za bliskość ścian, potem wyprostowanie
-    const s = nearest(x0, z0), t = nearest(x1, z1); if (!s || !t) return null; const S = cell(...s), T = cell(...t), g = new Float32Array(nx * nz).fill(1e9), from = new Int32Array(nx * nz).fill(-1), tx = T % nx, tz = Math.floor(T / nx), h = k => Math.hypot((k % nx) - tx, Math.floor(k / nx) - tz), heap = [[h(S), S]]; g[S] = 0;
-    const push = e => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, popMin = () => { const r = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return r; };
-    const closed = new Uint8Array(nx * nz); while (heap.length) { const [, k] = popMin(); if (closed[k]) continue; closed[k] = 1; if (k === T) break; const i = k % nx; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if ((!dx && !dz) || i + dx < 0 || i + dx >= nx) continue; const n = k + dz * nx + dx; if (n < 0 || n >= nx * nz || !free[n] || closed[n] || (dx && dz && (!free[k + dx] || !free[k + dz * nx]))) continue; const c = g[k] + Math.hypot(dx, dz) * (1 + 1.6 / (1 + dist[n])); if (c < g[n]) { g[n] = c; from[n] = k; push([c + h(n), n]); } } }
-    if (from[T] < 0 && T !== S) return null; const pts = []; for (let k = T; k >= 0; k = from[k]) pts.push(pos(k)); pts.reverse(); pts[0] = s; pts[pts.length - 1] = t;
-    const res = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !clear(...pts[i], ...pts[j], j === pts.length - 1 || i === 0 ? 0 : 2)) j--; res.push(pts[j]); i = j; } return res;
+  const walkG = grid(false), fly = grid(true), { free, dist, ok, nearest, clear, path } = walkG;
+
+  /* ---------- kolizje w 3D dla lotu (y liczone od podłogi mieszkania) ---------- */
+  const Y0 = BASE + fl * H + 0.012, ROOF = BASE + 5 * H - 0.3, slabsOut = [[-2.6, BASE + 2.6, -9.2, 2.6, BASE + 2.85, -6.3]];
+  for (let f = 1; f < 4; f++) for (const w of wallsOf(f)) { const o = w.type === 'ext' && w.ax === 'z' ? openingOf(w, f) : null; if (!o || !o.slide) continue; const wd = Math.min(w.e - w.s - 0.25, o.w + 0.9), z0 = w.c + w.out * 0.3, z1 = w.c + w.out * 2.05; slabsOut.push([o.m - wd / 2, BASE + f * H - 0.23, Math.min(z0, z1), o.m + wd / 2, BASE + f * H + 0.02, Math.max(z0, z1)]); }
+  const inApt = (x, y, z) => y > -0.2 && y < CEIL + 0.1 && inA(x, z);
+  // 0 = wolne, 1 = ściana, strop, budynek, ziemia, 2 = mebel; top = wierzch mebla, nad który trzeba się wznieść
+  const hit = { k: 0, top: 0 };
+  function hit3(x, y, z, r = 0.16) {
+    hit.k = 0; hit.top = 0; const no = k => { hit.k = k; return hit; }, Y = y + Y0;
+    if (Y < 0.32 + r || Y > 34 || Math.abs(x) > 34 || z < -20.2 || z > 26.2) return no(1);
+    let gate = false;
+    if (y > -0.1 && y < CEIL + 0.1) for (const q of solids) { const u = q.ax === 'x' ? x : z, t = q.ax === 'x' ? z : x; if (u < q.lo - r || u > q.hi + r || t < q.s - r || t > q.e + r) continue; const v = q.o ? windows.find(k => k.q === q) : null, h = q.holes.find(e => { if (e.kind === 'entry' || y > e.y1 - r * 0.7) return false; if (e.kind === 'win') { if (!v || v.open < 0) return false; const p = pane(v, v.open); return t > p[0] + r * 0.7 && t < p[1] - r * 0.7; } return t > e.a + r * 0.7 && t < e.b - r * 0.7; }); if (h) { gate = true; continue; } if (u > q.lo - r && u < q.hi + r && (inA(x, z) || Math.abs(u - (q.lo + q.hi) / 2) < (q.hi - q.lo) / 2 + r)) return no(1); }
+    if (inApt(x, y, z)) {
+      if (y < 0.1 + r || y > CEIL - r * 0.8) return no(1); for (const b of thin) if (y < 2.55 && x > b[0] - r * 0.6 && x < b[2] + r * 0.6 && z > b[1] - r * 0.6 && z < b[3] + r * 0.6) return no(1);
+      for (const f of furn) for (const b of f.boxes) if (x > b[0] - r && x < b[3] + r && z > b[2] - r && z < b[5] + r && y > b[1] - r && y < b[4] + r) { hit.k = 2; hit.top = Math.max(hit.top, b[4] + r); } return hit;
+    }
+    if (gate) return hit;
+    if (Math.abs(x) < 14.3 + r && Math.abs(z) < 6.3 + r && Y < BASE + 4 * H + 0.05 + r) return no(1); if (Math.abs(x) < 11.8 + r && z > -6.3 - r && z < 3.9 + r && Y < ROOF + 1 + r) return no(1); if (Math.abs(x) < 12.4 + r && z > -6.75 - r && z < 5.25 + r && Y > ROOF - r && Y < ROOF + 1 + r) return no(1); if (Math.abs(x) < 1.9 + r && Math.abs(z + 4.3) < 1.5 + r && Y < ROOF + 1.6 + r) return no(1);
+    for (const b of slabsOut) if (x > b[0] - r && x < b[3] + r && Y > b[1] - r && Y < b[4] + r && z > b[2] - r && z < b[5] + r) return no(1);
+    return hit;
   }
+  // tor wlotu z makiety: poniżej sufitu kamera ma być już w tym samym pokoju; wynik = przesunięcie punktu nad pokojem [x, z]
+  function descend(o, p, yaw) {
+    const room = roomAt(p[0], p[2]); if (room < 0) return [0, 0]; const fx = -Math.sin(yaw), fz = -Math.cos(yaw), good = (cx, cz) => { let bad = 0; for (let i = 0; i <= 90; i++) { const e = 0.7 + (i / 90) * 0.3, m = 1 - e, x = m * m * o[0] + 2 * m * e * cx + e * e * p[0], y = m * m * o[1] + 2 * m * e * 9 + e * e * p[1], z = m * m * o[2] + 2 * m * e * cz + e * e * p[2]; if (y > CEIL + 0.25) continue; if (!a.rooms[room].r.some(q => inR(q, x, z, -0.13))) bad++; else if (furn.some(f => f.boxes.some(b => x > b[0] - 0.04 && x < b[3] + 0.04 && z > b[2] - 0.04 && z < b[5] + 0.04 && y > b[1] - 0.04 && y < b[4] + 0.04)) || thin.some(b => y < 2.6 && x > b[0] - 0.05 && x < b[2] + 0.05 && z > b[1] - 0.05 && z < b[3] + 0.05)) bad++; } return bad; };
+    let best = [0, 0], bb = 1e9; for (const b of [5, 3.6, 2.5, 1.6, 0.8, 0, -0.8, -1.6, -2.6, -4]) for (const s of [0, 1.2, -1.2, 2.6, -2.6, 4, -4]) { const c = [-fx * b + fz * s, -fz * b - fx * s], n = good(p[0] + c[0], p[2] + c[1]); if (!n) return c; if (n < bb) { bb = n; best = c; } } best.bad = bb; return best;
+  }
+  const line3 = (p, q, r) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), n = Math.max(1, Math.ceil(d / 0.12)); for (let i = 1; i <= n; i++) { const t = i / n; if (hit3(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, r).k) return false; } return true; };
+  const inZone = (x, y, z) => y > -0.2 && y < CEIL + 0.1 && (inA(x, z) || windows.some(v => v.open >= 0 && v.exit.rects.some(r => inR(r, x, z, 0.05))));
+  const gates = windows.filter(v => v.open >= 0).map(v => { const p = pane(v, v.open), t = (p[0] + p[1]) / 2, c = v.w.c + v.w.out * 0.95, f = v.w.c + v.w.out * 4.2; return { v, at: v.ax === 'x' ? [c, t] : [t, c], far: v.ax === 'x' ? [f, t] : [t, f] }; });
+  // trasa lotu: punkty [x, y, z]; w środku przez drzwi, na zewnątrz prosto albo górą nad dachem
+  function route3(p, q) {
+    const cruise = Math.min(1.8, Math.max(1.45, Math.min(p[1], q[1]))), inside = (u, w) => { const l = fly.path(u[0], u[2], w[0], w[2]); if (!l) return null; const pts = l.map(([x, z]) => [x, cruise, z]); if (pts.length > 1) { pts[0][1] = u[1]; pts[pts.length - 1][1] = w[1]; if (pts.length === 2) { const [m, n] = pts, d = Math.hypot(n[0] - m[0], n[2] - m[2]); if (d > 1.6 && !line3(m, n, 0.1)) pts.splice(1, 0, [m[0] + ((n[0] - m[0]) * 0.6) / d, cruise, m[2] + ((n[2] - m[2]) * 0.6) / d], [n[0] - ((n[0] - m[0]) * 0.6) / d, cruise, n[2] - ((n[2] - m[2]) * 0.6) / d]); } } return pts; };
+    const outer = (u, w) => { if (line3(u, w)) return [u, w]; const top = ROOF + 3 - Y0, a1 = [u[0], top, u[2]], b1 = [w[0], top, w[2]]; return [u, a1, b1, w]; };
+    const A = inZone(...p), B = inZone(...q); if (A && B) return inside(p, q); if (!A && !B) return outer(p, q); if (!gates.length) return null;
+    const ext = A ? q : p, g = gates.reduce((m, n) => (Math.hypot(n.at[0] - ext[0], n.at[1] - ext[2]) < Math.hypot(m.at[0] - ext[0], m.at[1] - ext[2]) ? n : m)), G0 = [g.at[0], cruise, g.at[1]], G1 = [g.far[0], cruise, g.far[1]];
+    const leg = A ? inside(p, G0) : inside(G0, q); if (!leg) return null; const o = A ? (line3(G0, q) ? [G0, q] : [G0, ...outer(G1, q)]) : line3(p, G0) ? [p, G0] : [...outer(p, G1), G0]; return A ? [...leg, ...o.slice(1)] : [...o, ...leg.slice(1)];
+  }
+
   // skąd najlepiej widać pokój: miejsce i kierunek, w którym jest najwięcej przestrzeni, z oknem w kadrze
   const tall = furn.flatMap(o => o.boxes.filter(q => q[4] > 1.3)), views = new Map();
   const seeDist = (x, z, dx, dz, max) => { for (let s = 0.12; s < max; s += 0.12) { const X = x + dx * s, Z = z + dz * s; for (const r of slabs) if (inR(r, X, Z, 0.03)) return s; for (const b of tall) if (X > b[0] && X < b[3] && Z > b[2] && Z < b[5]) return s; for (const q of solids) if (inside(q, X, Z)) { const t = q.ax === 'x' ? Z : X, h = q.holes.find(e => t > e.a && t < e.b); if (!h || h.kind === 'entry') return s; if (h.kind === 'win') return max; } } return max; };
   function viewOf(i) {
-    if (views.has(i)) return views.get(i); const o = a.rooms[i], r = [...o.r].sort((m, n) => (n[2] - n[0]) * (n[3] - n[1]) - (m[2] - m[0]) * (m[3] - m[1]))[0], cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2, win = windows.filter(k => k.room === i).map(v => (v.ax === 'x' ? [v.w.c, v.o.m] : [v.o.m, v.w.c])), key = furn.filter(f => f.room === i && ['basin', 'sofa', 'bed', 'desk', 'table', 'kitchen', 'shoes', 'shelf'].includes(f.k)), small = (r[2] - r[0]) * (r[3] - r[1]) < 6; let best = null, bs = -1e9;
+    if (views.has(i)) return views.get(i); const o = a.rooms[i], r = [...o.r].sort((m, n) => (n[2] - n[0]) * (n[3] - n[1]) - (m[2] - m[0]) * (m[3] - m[1]))[0], cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2, win = windows.filter(k => k.room === i).map(v => (v.ax === 'x' ? [v.w.c, v.o.m] : [v.o.m, v.w.c])), key = furn.filter(f => f.room === i && ['basin', 'sofa', 'bed', 'desk', 'table', 'kitchen', 'shoes', 'shelf', ...(/Garderoba/.test(o.n) ? ['wardrobe'] : [])].includes(f.k)), small = (r[2] - r[0]) * (r[3] - r[1]) < 6; let best = null, bs = -1e9;
     for (let k = 0; k < free.length; k++) if (free[k] && (k % nx) % 4 === 0 && Math.floor(k / nx) % 4 === 0) { const [x, z] = pos(k); if (!o.r.some(q => inR(q, x, z, -0.05))) continue; const base = Math.atan2(-(cx - x), -(cz - z));
       for (const d of small ? [-2.1, -1.4, -0.7, 0, 0.7, 1.4, 2.1] : [-0.7, -0.35, 0, 0.35, 0.7]) { const yaw = base + d; let s = 0, mn = 9; for (let j = -5; j <= 5; j++) { const t = yaw + j * 0.13, l = seeDist(x, z, -Math.sin(t), -Math.cos(t), 6.5); s += Math.min(l, 6.5) * (1 - Math.abs(j) * 0.06); mn = Math.min(mn, l); } s = s / 8.6 + Math.min(mn, 1) * 1.4; s += (Math.min(...o.r.map(q => Math.min(Math.abs(x - q[0]), Math.abs(x - q[2])))) + Math.min(...o.r.map(q => Math.min(Math.abs(z - q[1]), Math.abs(z - q[3]))))) * -0.25; const inView = (X, Z, w) => Math.abs((((Math.atan2(-(X - x), -(Z - z)) - yaw + PI3) % TAU2) + TAU2) % TAU2 - Math.PI) < w; if (win.some(p => inView(...p, 0.55))) s += 1.1; for (const f of key) if (Math.hypot(f.x - x, f.z - z) > 1 && inView(f.x, f.z, 0.55)) s += { basin: 1.1, sofa: 1.15, kitchen: 0.7, bed: 0.8 }[f.k] || 0.5; for (const f of furn) if (f.k === 'table' && Math.hypot(f.x - x, f.z - z) < 1.9 && inView(f.x, f.z, 0.75)) s -= 1.6 * (1.9 - Math.hypot(f.x - x, f.z - z)); s += Math.min(dist[k], 4) * 0.08; if (s > bs) { bs = s; best = { x, z, yaw }; } } }
     if (!best) { for (let k = 0; k < free.length; k++) if (free[k]) { const [x, z] = pos(k); if (o.r.some(q => inR(q, x, z, 0.02))) { const s = -Math.hypot(x - cx, z - cz); if (s > bs) { bs = s; best = { x, z, yaw: Math.atan2(-(cx - x), -(cz - z)) }; } } } } views.set(i, best); return best;
   }
+  // po dolocie blisko ściany patrz w najbliższą stronę, gdzie jest przestrzeń
+  function faceYaw(x, z, yaw) {
+    if (!inA(x, z)) return yaw; const open = t => { let s = 0; for (const j of [-0.45, -0.2, 0, 0.2, 0.45]) s += Math.min(5, seeDist(x, z, -Math.sin(t + j), -Math.cos(t + j), 5)); return s / 5; }; const now = open(yaw); if (now > 1.7) return yaw;
+    const l = Array.from({ length: 24 }, (_, i) => { const d = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 12); return [yaw + d, open(yaw + d), Math.abs(d)]; }), top = Math.max(...l.map(q => q[1])); return l.filter(q => q[1] > top * 0.72).sort((m, n) => m[2] - n[2])[0][0];
+  }
   const outside = (x, z) => { const v = windows.find(k => k.open >= 0 && k.exit.rects.some(r => inR(r, x, z, 0.02))); return v ? v.exit.kind : null; };
-  return { a, fl, leaves, hitArea, boxesAll, solids, faces, windows, furn, pane, roomAt, inA, ok, nearest, path, viewOf, clear, outside, free, dist, nx, nz, pos, CS };
+  return { a, fl, leaves, curtains, hitArea, boxesAll, solids, faces, windows, furn, pane, roomAt, inA, ok, nearest, path, viewOf, clear, outside, faceYaw, descend, fly, hit3, line3, route3, inZone, Y0, gates };
 }

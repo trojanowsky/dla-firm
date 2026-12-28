@@ -1,10 +1,10 @@
 // Interfejs demo: lista, filtry, karta mieszkania z rzutem, winda pięter, suwak godziny. Lista i rzuty działają też bez 3D.
-import { APTS, STATUS_NAME, wallsOf, openingOf, sunHours, facing } from './dane.js';
+import { APTS, STATUS_NAME, wallsOf, openingOf, sunHours, facing } from './dane.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nf = (v, d = 0) => v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }), zl = v => nf(v).replace(/\s/g, '\u00a0') + '\u00a0zł';
 const rooms = n => (n === 1 ? '1\u00a0pokój' : n + '\u00a0pokoje'), floorName = f => (f ? f + '.\u00a0piętro' : 'parter'), hhmm = t => { const m = Math.round(t * 4) * 15; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
-const stage = $('#stage'), canvas = $('#scene'), panel = $('#panel'), listView = $('#list-view'), detail = $('#detail'), rows = $('#rows'), chips = $('#chips'), tip = $('#tip'), range = $('#hour'), clock = $('#clock'), playBtn = $('#play');
+let canvas = $('#scene'); const stage = $('#stage'), panel = $('#panel'), listView = $('#list-view'), detail = $('#detail'), rows = $('#rows'), chips = $('#chips'), tip = $('#tip'), range = $('#hour'), clock = $('#clock'), playBtn = $('#play');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 1041px)');
 let D = null, sel = null, open = null, want = { count: 0, free: false };
 
@@ -70,7 +70,7 @@ lift.forEach(b => b.addEventListener('click', () => setOpen(b.dataset.fl === 'al
 
 /* ---------- godzina ---------- */
 const showHour = h => { range.value = h; clock.textContent = hhmm(h); range.setAttribute('aria-valuetext', '15 maja, godzina ' + hhmm(h)); };
-range.addEventListener('input', () => { stopPlay(); const h = +range.value; showHour(h); D?.setHour(h); });
+let hourRaf = 0; range.addEventListener('input', () => { stopPlay(); showHour(+range.value); if (!hourRaf) hourRaf = requestAnimationFrame(() => { hourRaf = 0; D?.setHour(+range.value); }); });
 let playing = false; const stopPlay = () => { if (!playing) return; playing = false; D?.play(false); playBtn.textContent = '▶ Cały dzień'; };
 playBtn.addEventListener('click', () => { if (playing) return stopPlay(); if (!D) return; playing = true; playBtn.textContent = '❚❚ Stop'; if (+range.value > 21) D.setHour(5.2); D.play(true, showHour, v => { if (!v) { playing = false; playBtn.textContent = '▶ Cały dzień'; } }); });
 
@@ -88,13 +88,13 @@ function drawPuck(pts) { puck.classList.toggle('on', !!pts); if (pts) puckP.setA
 function hint(t) { clearTimeout(hintT); wHint.textContent = t; wHint.classList.toggle('on', !!t); if (t) hintT = setTimeout(() => hint(''), 11000); }
 async function enterWalk() {
   const btn = $('.enter', detail), id = sel; if (!D || !id || walkOn || D.walk.loading) return; stopPlay(); btn.setAttribute('aria-busy', 'true'); btn.classList.add('busy'); let ok = false;
-  try { ok = await D.walk.start(id, { onStep: t => { btn.textContent = t + '…'; }, info: walkInfo }); } catch (e) { console.error('Spacer nie wystartował:', e); btn.textContent = 'Nie udało się wczytać. Spróbuj jeszcze raz'; btn.removeAttribute('aria-busy'); btn.classList.remove('busy'); return; }
+  try { ok = await D.walk.start(id, { onStep: t => { btn.textContent = t + '…'; }, info: walkInfo }); } catch (e) { console.error('Spacer nie wystartował:', e); btn.textContent = D ? 'Nie udało się wczytać. Spróbuj jeszcze raz' : 'Wejdź do środka'; btn.removeAttribute('aria-busy'); btn.classList.remove('busy'); return; }
   btn.textContent = 'Wejdź do środka'; btn.removeAttribute('aria-busy'); btn.classList.remove('busy'); if (!ok) return;
   const a = APTS.find(x => x.id === id), out = D.walk.w.L.windows.find(v => v.open >= 0); walkOn = true; stage.classList.add('walking'); document.documentElement.classList.toggle('walk-lock', !wide.matches); wk.hidden = false; tip.hidden = true;
   wMap.innerHTML = plan(a, '<g class="me"><path d="M0 0L-26 -46A53 53 0 0 1 26 -46Z"/><circle r="9"/></g>'); $$('[data-r]', wMap).forEach(r => { r.addEventListener('click', () => { D.walk.room(+r.dataset.r); hint(''); }); });
-  $('#walk-out').hidden = !out; if (out) $('#walk-out').textContent = { Balkon: 'Na balkon', Taras: 'Na taras', 'Ogródek': 'Do ogródka' }[out.exit.kind]; lastRoom = null;
+  $('#walk-out').hidden = !out; if (out) $('#walk-out').textContent = { Balkon: 'Na balkon', Taras: 'Na taras', 'Ogródek': 'Do ogródka' }[out.exit.kind]; lastRoom = null; wRoom.replaceChildren();
   D.setPad(0); $('#walk-exit').focus({ preventScroll: true }); if (wide.matches) window.scrollTo({ top: $('#demo').offsetTop - 76, behavior: reduce ? 'auto' : 'smooth' }); else history.pushState({ walk: 1 }, '');
-  setTimeout(() => walkOn && hint(matchMedia('(pointer: coarse)').matches ? 'Dotknij podłogi, żeby podejść. Przesuń palcem, żeby się rozejrzeć.' : 'Kliknij podłogę, żeby podejść. Przeciągnij, żeby się rozejrzeć. Działają też strzałki.'), reduce ? 200 : 2500);
+  setTimeout(() => walkOn && hint(matchMedia('(pointer: coarse)').matches ? 'Dotknij miejsca, żeby tam polecieć. Przesuń palcem, żeby się rozejrzeć.' : 'Kliknij miejsce, żeby tam polecieć. Przeciągnij, żeby się rozejrzeć. Strzałki to ruch, E i Q wysokość.'), reduce ? 200 : 2500);
 }
 let lastRoom = null;
 function walkInfo(i) {
@@ -102,29 +102,35 @@ function walkInfo(i) {
   const key = i.room < 0 ? i.out || '' : i.room; if (key !== lastRoom) { lastRoom = key; const r = a.rooms[i.room]; wRoom.innerHTML = r ? `<b>${r.n}</b> ${nf(r.m2, 1)}\u00a0m²` : `<b>${key || 'Mieszkanie ' + a.id}</b>`; $$('[data-r]', wMap).forEach(x => x.classList.toggle('here', +x.dataset.r === i.room)); }
   if (i.moving) hint('');
 }
+function closeWalkUi() { walkOn = false; hint(''); drawPuck(null); stage.classList.remove('walking'); document.documentElement.classList.remove('walk-lock'); wk.hidden = true; }
 function leaveWalk(pop) {
-  if (!walkOn || D.walk.w?.busy) return; walkOn = false; hint(''); drawPuck(null); stage.classList.remove('walking'); document.documentElement.classList.remove('walk-lock'); wk.hidden = true; D.setPad(pad()); D.walk.stop(); if (!wide.matches) { if (!pop && history.state?.walk) history.back(); stage.scrollIntoView({ behavior: 'auto', block: 'start' }); } $('.enter', detail)?.focus({ preventScroll: true });
+  if (!walkOn || D?.walk.w?.busy) return; closeWalkUi(); D?.setPad(pad()); D?.walk.stop(); if (!wide.matches) { if (!pop && history.state?.walk) history.back(); stage.scrollIntoView({ behavior: 'auto', block: 'start' }); } $('.enter', detail)?.focus({ preventScroll: true });
 }
 $('#walk-exit').addEventListener('click', () => leaveWalk()); $('#walk-out').addEventListener('click', () => { D.walk.room(-1); hint(''); }); window.addEventListener('popstate', () => leaveWalk(true));
-const KEY = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
-window.addEventListener('keydown', e => { if (!walkOn || e.metaKey || e.ctrlKey || e.altKey) return; if (e.code === 'Escape') { leaveWalk(); return; } const k = KEY[e.code]; if (!k || (e.target.matches?.('input') && e.code.startsWith('Arrow')) || e.target.matches?.('textarea, input[type=text], input[type=email]')) return; e.preventDefault(); D.walk.key(k, true); });
+const KEY = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyE: 'up', KeyQ: 'down', Space: 'up', KeyC: 'down', ShiftLeft: 'run', ShiftRight: 'run' };
+window.addEventListener('keydown', e => { if (!walkOn || e.metaKey || e.ctrlKey || e.altKey) return; if (e.code === 'Escape') { leaveWalk(); return; } const k = KEY[e.code]; if (!k || (e.code === 'Space' && e.target.matches?.('button')) || (e.target.matches?.('input') && e.code.startsWith('Arrow')) || e.target.matches?.('textarea, input[type=text], input[type=email]')) return; e.preventDefault(); D.walk.key(k, true); });
 window.addEventListener('keyup', e => { if (walkOn && KEY[e.code]) D.walk.key(KEY[e.code], false); }); window.addEventListener('blur', () => { if (walkOn) for (const k of new Set(Object.values(KEY))) D.walk.key(k, false); });
-{ const go = $('#walk-go'), set = v => e => { e.preventDefault(); if (walkOn) { D.walk.key('f', v); go.classList.toggle('on', v); hint(''); } }; go.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) go.addEventListener(t, set(false)); go.addEventListener('contextmenu', e => e.preventDefault()); }
+for (const [id, k] of [['#walk-go', 'f'], ['#walk-up', 'up'], ['#walk-down', 'down']]) { const b = $(id), set = v => e => { e.preventDefault(); if (walkOn) { D?.walk.key(k, v); b.classList.toggle('on', v); if (v) hint(''); } }; b.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, set(false)); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') set(true)(e); }); b.addEventListener('keyup', e => { if (e.code === 'Enter' || e.code === 'Space') set(false)(e); }); }
 
 /* ---------- start 3D dopiero blisko ekranu ---------- */
 const webgl = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 const pad = () => (walkOn ? 0 : wide.matches ? panel.offsetWidth + 24 : 0);
-let starting = false;
-async function start() {
+let starting = false, onScreen = true, tries = 0, sees = null; const awakeNow = () => D?.setActive(onScreen && !document.hidden);
+document.addEventListener('visibilitychange', awakeNow);
+{ let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => D?.setPad(pad()), 80); }).observe(stage); }
+$$('[data-rot]').forEach(b => b.addEventListener('click', () => D?.rotate(+b.dataset.rot * 0.7))); $$('[data-zoom]').forEach(b => b.addEventListener('click', () => D?.zoom(+b.dataset.zoom)));
+async function start(low = false) {
   if (starting) return; starting = true; if (!webgl()) { stage.classList.add('no3d'); return; }
   try {
-    const m = await import('./budynek.js');
-    D = await m.createDemo({ canvas, mobile: !wide.matches && matchMedia('(pointer: coarse)').matches, onHover, onLabels, onPick: pick, onFirst: () => stage.classList.add('ready'), onEnv: e => { stage.style.setProperty('--stage', e.bg); stage.classList.toggle('night', e.night > 0.45); } });
-    await D.init(pad(), +range.value); window.DEMO = D; D.walk.puck(drawPuck); if (reduce) D.rotate(0); applyFilter(); if (sel) D.select(sel); else if (open !== null) D.openFloor(open);
-    let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => D.setPad(pad()), 80); }).observe(stage);
-    new IntersectionObserver(es => D.setActive(es[0].isIntersecting && !document.hidden), { rootMargin: '80px' }).observe(canvas); document.addEventListener('visibilitychange', () => D.setActive(!document.hidden));
-    $$('[data-rot]').forEach(b => b.addEventListener('click', () => D.rotate(+b.dataset.rot * 0.7))); $$('[data-zoom]').forEach(b => b.addEventListener('click', () => D.zoom(+b.dataset.zoom)));
+    const m = await import('./budynek.js?v=8'), d = await m.createDemo({ canvas, low, mobile: !wide.matches && matchMedia('(pointer: coarse)').matches, onHover, onLabels, onPick: pick, onLost: lost, onFirst: () => stage.classList.add('ready'), onEnv: e => { stage.style.setProperty('--stage', e.bg); stage.classList.toggle('night', e.night > 0.45); } });
+    await d.init(pad(), +range.value); D = window.DEMO = d; D.walk.puck(drawPuck); if (reduce) D.rotate(0); applyFilter(); if (sel) D.select(sel); else if (open !== null) D.openFloor(open);
+    sees?.disconnect(); sees = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; awakeNow(); }, { rootMargin: '80px' }); sees.observe(canvas); awakeNow();
   } catch (e) { console.error('Demo 3D nie wystartowało:', e); stage.classList.add('no3d'); D = null; }
+}
+// karta graficzna zabrała kontekst (mało pamięci, uśpienie): obrazek zamiast pustki i nowy start w lżejszej wersji
+function lost() {
+  D = null; if (walkOn) closeWalkUi(); stage.classList.remove('ready'); onLabels([]); starting = false; const c = canvas.cloneNode(false); canvas.replaceWith(c); canvas = c;
+  if (++tries > 2) { stage.classList.add('no3d'); return; } setTimeout(() => start(true), 900);
 }
 renderList(); showHour(+range.value);
 if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '500px' }); io.observe(stage); } else start();
