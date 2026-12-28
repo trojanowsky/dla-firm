@@ -1,8 +1,8 @@
 // Dom: ściany z planu, okna, drzwi, schody, dachy w trzech stylach, meble w makiecie i meble tarasowe.
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { H, SLAB, BASE, WALL, HP, EAVE, HOUSES, FINS, BLD, wallsOf, roofOf } from './dane.js?v=2';
-import { boxesOf } from './uklad.js?v=2';
-import { PI, TAU, Q, rng, mix, clamp, BOX, V1, rboxL as rbox, tubeL as tube, pillow, lathe } from './bryly.js?v=2';
+import { H, SLAB, BASE, WALL, HP, EAVE, HOUSES, FINS, BLD, wallsOf, roofOf } from './dane.js?v=3';
+import { boxesOf } from './uklad.js?v=3';
+import { PI, TAU, Q, rng, mix, clamp, BOX, V1, rboxL as rbox, tubeL as tube, pillow, lathe } from './bryly.js?v=3';
 
 /* ---------- meble w makiecie (lokalnie: tył w −z, przód w +z) ---------- */
 const FAB = [0x5f7a8a, 0x8a6a55, 0x6f7f62, 0xb08a4f, 0x7a6a7e, 0x8d8f92, 0xa35d47], BED = [0x7e93a3, 0xb9a48a, 0x8fa089, 0xc4a3a0, 0x9aa0b4, 0xd0c3ae];
@@ -23,7 +23,7 @@ export function furniture(b, S, W, o, y, r) {   // S = miękkie/lakier, W = drew
         const n = p2 / 2, side = p1 >= p0; for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - 0.5) * ((side ? p1 : p0) - 0.5); if (side) { seat(-p0 / 2 - 0.18, t, PI / 2 + b.ry); seat(p0 / 2 + 0.18, t, -PI / 2 + b.ry); } else { seat(t, -p1 / 2 - 0.18, b.ry); seat(t, p1 / 2 + 0.18, PI + b.ry); } } break; }
       case 'kitchen': { const l = p0, front = as(pick([0xe9e6df, 0x5d6b63, 0x46525c, 0xd8cfc0]), sty.front); b.box(S, -0.31, 0.08, 0, l - 0.62, 0.8, 0.6, front).box(W, -0.31, 0.88, 0.01, l - 0.62, 0.04, 0.63, wood).box(S, l / 2 - 0.31, 0.02, 0, 0.6, 2.05, 0.62, front).box(S, -0.31, 1.45, -0.13, l - 0.62, 0.62, 0.34, 0xf2efe9); const n = Math.max(2, Math.round((l - 0.62) / 0.6)), q = (l - 0.62) / n; for (let i = 1; i < n; i++) b.box(S, -l / 2 + q * i, 0.1, 0.302, 0.012, 0.76, 0.006, dark); b.box(S, -l / 2 + 0.45, 0.905, 0.04, 0.48, 0.02, 0.4, 0xaab0b3).cyl(S, -l / 2 + 0.45, 0.92, -0.2, 0.015, 0.015, 0.26, 0x8b9194, 8).box(S, l / 2 - 1.05, 0.915, 0.02, 0.54, 0.012, 0.48, 0x17181a); b.box(S, l / 2 - 0.62, 0.95, 0.33, 0.02, 0.7, 0.02, 0xaab0b3); b.cyl(S, -0.1, 0.92, -0.12, 0.07, 0.06, 0.16, pick([0xc9744f, 0x7c97a3, 0xe5c15c]), 10); break; }
       case 'wardrobe': { const c = pick([0xeceae4, 0xded6c8, sty.wd]); b.box(S, 0, 0.02, 0, p0, 2.2, 0.58, c); for (let i = 1; i < Math.round(p0 / 0.5); i++) b.box(S, -p0 / 2 + (p0 / Math.round(p0 / 0.5)) * i, 0.06, 0.292, 0.012, 2.1, 0.008, dark); break; }
-      case 'shelf': { b.box(W, 0, 0, -0.02, p0, 1.9, 0.28, wood); for (let j = 0; j < 5; j++) { b.box(S, 0, 0.12 + j * 0.36, 0.125, p0 - 0.08, 0.3, 0.02, 0x3b332b); let x = -p0 / 2 + 0.08; while (x < p0 / 2 - 0.14) { const w = 0.03 + r() * 0.04; b.box(S, x + w / 2, 0.12 + j * 0.36, 0.1, w, 0.2 + r() * 0.08, 0.12, pick([0xb5533c, 0x35566b, 0xe0c063, 0x5f7a5a, 0xe9e2d2, 0x8a6a86])); x += w + 0.004 + (r() > 0.85 ? 0.12 : 0); } } break; }
+      case 'shelf': { b.box(W, 0, 0, -0.02, p0, 1.9, 0.28, wood); for (let j = 0; j < 5; j++) { b.box(S, 0, 0.12 + j * 0.36, 0.125, p0 - 0.08, j === 4 && b.top < 1e3 ? 0.06 : 0.3, 0.02, 0x3b332b); let x = -p0 / 2 + 0.08; while (x < p0 / 2 - 0.14) { const w = 0.03 + r() * 0.04; b.box(S, x + w / 2, 0.12 + j * 0.36, 0.1, w, 0.2 + r() * 0.08, 0.12, pick([0xb5533c, 0x35566b, 0xe0c063, 0x5f7a5a, 0xe9e2d2, 0x8a6a86])); x += w + 0.004 + (r() > 0.85 ? 0.12 : 0); } } break; }
       case 'desk': b.box(W, 0, 0.7, 0, 1.2, 0.04, 0.6, wood); for (const s of [-1, 1]) b.box(S, s * 0.56, 0, 0, 0.04, 0.7, 0.54, white); b.box(S, 0, 0.86, -0.16, 0.6, 0.34, 0.03, 0x1b1d20).box(S, 0, 0.74, -0.16, 0.06, 0.14, 0.05, dark).box(S, 0, 0.74, 0.1, 0.4, 0.015, 0.13, 0xd9d9d6).box(S, 0.42, 0.74, 0.02, 0.18, 0.05, 0.24, pick([0xb5533c, 0x35566b])); b.cyl(S, 0, 0.08, 0.55, 0.24, 0.24, 0.04, dark, 10).cyl(S, 0, 0.1, 0.55, 0.03, 0.03, 0.34, dark, 8).box(S, 0, 0.44, 0.55, 0.46, 0.08, 0.44, sty.acc[2]).box(S, 0, 0.55, 0.76, 0.42, 0.5, 0.06, sty.acc[2]); break;
       case 'bath': b.box(S, 0, 0, 0, p0, 0.5, 0.74, white).box(S, 0, 0.505, 0, p0 - 0.14, 0.01, 0.6, 0xbfd6db).cyl(S, p0 / 2 - 0.14, 0.5, 0, 0.02, 0.02, 0.2, 0xa8aeb0, 8); break;
       case 'shower': b.box(S, 0, 0, 0, 0.88, 0.05, 0.88, 0xe4e6e5).box(b.glass || S, 0.44, 0.05, 0, 0.012, 1.95, 0.88, 0xcfe0e2).cyl(S, -0.34, 0.05, -0.34, 0.015, 0.015, 2, 0xa8aeb0, 8).cyl(S, 0, 0.055, 0, 0.05, 0.05, 0.005, dark, 10); break;
@@ -93,12 +93,12 @@ export function createHouses({ X, IN, glass, lite }) {
         for (let i = 0; i < cuts.length - 1; i++) { const m = (cuts[i] + cuts[i + 1]) / 2, on = acc.some(q => m > q.a && m < q.b), [mat, col] = on ? M.acc : M.main; holed(mat, w, sg * (WALL / 2 + (on ? 0.012 : 0)), WALL + (on ? 0.024 : 0), col, cuts[i], cuts[i + 1], GX, ya, hh); }
         if (inner) { holed(I.paint, w, -sg * 0.02, 0.04, 0xf1eee7, w.s, w.e, G, 0, hh); if (w.o) windowAt(w, w.o); } else if (w.o) outside(w, w.o); if (w.o && w.o.fr) railing(w, w.o);
         if (entry) door0(w, entry); if (w.gate) gate(w, w.gate);
-        if (cut) { b.top = Infinity; let k = s; for (const o of [...GX.filter(o => o.y0 < top).sort((p, q) => p.m - q.m), null]) { run(X.cap, w, sg * (WALL / 2 - 0.02), WALL + 0.06, 0x2b2825, k, o ? o.m - o.w / 2 : e, top - 0.02, top + 0.012); if (o) k = o.m + o.w / 2; } b.top = T; }
+        if (cut) { b.top = Infinity; let k = s; for (const o of [...GX.filter(o => o.y0 < top).sort((p, q) => p.m - q.m), null]) { run(X.cap, w, sg * (WALL / 2 - 0.02), WALL + 0.06, 0x2b2825, k - 0.004, (o ? o.m - o.w / 2 : e) + 0.004, top - 0.02, top + 0.012); if (o) k = o.m + o.w / 2; } b.top = T; }
       } else if (w.type === 'party') {
-        run(I.paint, w, -sg * HP / 2, HP, WT, w.s, w.e, fl ? -SLAB : 0, hh); if (cut) { b.top = Infinity; run(X.cap, w, -sg * (HP / 2 - 0.01), HP + 0.02, 0x2b2825, w.s, w.e, top - 0.02, top + 0.012); b.top = T; }
+        run(I.paint, w, -sg * HP / 2, HP, WT, w.s, w.e, fl ? -SLAB : 0, hh); if (cut) { b.top = Infinity; run(X.cap, w, -sg * (HP / 2 - 0.002), HP + 0.012, 0x2b2825, w.s - 0.004, w.e + 0.004, top - 0.02, top + 0.0125); b.top = T; }
       } else if (inner) {
         const th = w.h2 * 2; let c = w.s - 0.05; for (const d of w.doors) { run(I.paint, w, 0, th, WT, c, d.m - d.w / 2, 0, hh); run(I.paint, w, 0, th, WT, d.m - d.w / 2, d.m + d.w / 2, 2.08, hh); c = d.m + d.w / 2; if (d.w < 0.95) leafIn(w, d); } run(I.paint, w, 0, th, WT, c, w.e + 0.05, 0, hh);
-        if (cut) { let k = w.s - 0.05; b.top = Infinity; for (const d of [...w.doors, null]) { run(X.cap, w, 0, th + 0.02, 0x2b2825, k, d ? d.m - d.w / 2 : w.e + 0.05, top - 0.02, top + 0.012); if (d) k = d.m + d.w / 2; } b.top = T; }
+        if (cut) { let k = w.s - 0.05; b.top = Infinity; for (const d of [...w.doors, null]) { run(X.cap, w, 0, th + 0.027, 0x2b2825, k - 0.004, (d ? d.m - d.w / 2 : w.e + 0.05) + 0.004, top - 0.02, top + 0.012); if (d) k = d.m + d.w / 2; } b.top = T; }
       }
     }
     function leafIn(w, d) { const c = d.m - d.w / 2, x = w.ax === 'x'; b.item(x ? w.c : c, y0, x ? c : w.c, -(x ? Q : 0) - 1.25, () => { b.box(I.soft, d.w / 2, 0.01, 0, d.w - 0.04, 2.05, 0.045, 0xf7f5f0).box(X.frame, d.w - 0.12, 1, 0, 0.1, 0.02, 0.11, 0x8b8f92); }); }

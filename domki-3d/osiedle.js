@@ -2,10 +2,10 @@
 // Światło: gdy obraz stoi, zbieramy kilkadziesiąt próbek słońca i nieba (miękkie cienie + ambient occlusion),
 // potem poświata (bloom) i ACES. Gdy nic się nie zmienia, karta graficzna odpoczywa.
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { H, SLAB, BASE, WALL, EAVE, PLATE, HOUSES, BLD, byId, sunAt, roofOf, dropVolumes } from './dane.js?v=2';
-import { PI, TAU, Q, clamp, mix, sstep, rng, TEX, BOX, V1, V2, V3, Batch } from './bryly.js?v=2';
-import { createHouses } from './dom.js?v=2';
-import { createSite, POND, POOL } from './ogrod.js?v=2';
+import { H, SLAB, BASE, WALL, EAVE, PLATE, HOUSES, BLD, byId, sunAt, roofOf, dropVolumes } from './dane.js?v=3';
+import { PI, TAU, Q, clamp, mix, sstep, rng, TEX, BOX, V1, V2, V3, Batch } from './bryly.js?v=3';
+import { createHouses } from './dom.js?v=3';
+import { createSite, POND, POOL } from './ogrod.js?v=3';
 
 const breath = () => new Promise(r => setTimeout(r, 0)), SR = 52;   // SR = połowa boku mapy cieni
 
@@ -236,7 +236,7 @@ export async function createDemo({ canvas, mobile = false, low = false, onHover,
   const pose = () => { camera.fov = 24; camera.near = 5; camera.far = 420; camera.aspect = W / Hh; place(); return { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: 24, off: offX }; };
   const walkCtx = { THREE, renderer, scene, camera, lite, U, glass, pass, quad, gpuDone, farTrees, around, buildShell: shellOf, disposeShell: g => g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }), reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, target: () => walkTarget(false), volTop: () => roofOf(byId(sel || HOUSES[0].id)).top, size: () => ({ W, Hh, dpr, padR }), hourAge: () => performance.now() - hourT, env: () => ({ h: hour, S, sun: sunCol, sky: skyCol, hor: horCol, lamp: sstep(8, 1, S.el * 57.3) }), baseExp: EX, wake: () => { if (walk) { moving = true; } wake(); }, moved: () => { moving = true; wake(); }, represent: () => { rep = true; wake2(); }, dirty: () => { shadowsDirty = true; }, wide: (v, c) => { sunBox(v ? [0, 2, 0] : c, v ? SR : 21); if (tufts) tufts.visible = v; }, freeze: () => { busy = true; }, lights: () => lightWalk(-1), onInfo: i => onInfo && onInfo(i), world: () => (walkWorld ||= spacer.createWorld(walkCtx)) };
   const wake2 = () => { if (!awake && active) { awake = true; last = performance.now(); raf = requestAnimationFrame(tick); } };
-  let spacer = null, walkJob = null; const loadWalk = () => (spacer ? Promise.resolve(spacer) : import('./spacer.js?v=2').then(m => (spacer = m)));
+  let spacer = null, walkJob = null; const loadWalk = () => (spacer ? Promise.resolve(spacer) : import('./spacer.js?v=3').then(m => (spacer = m)));
   async function startWalk(id, { onStep, info } = {}) {
     if (walk || walkJob) return false; walkJob = id; try { await loadWalk(); const key = walkKey(id); if (walkCache && walkCache.key !== key) { walkCache.dispose(); walkCache = null; } onInfo = info; const old = [active, SC.slice()]; let w = walkCache;
       if (!w) { w = await spacer.createWalk({ ...walkCtx, gpuDone: async () => { await gpuDone(); }, lights: () => { sunBox([...ctxCenter(id)], 21); lightWalk(-1); } }, id, { onStep }).finally(() => { sunBox([0, 2, 0], SR); marksG.visible = base.visible = shade.visible = true; if (tufts) tufts.visible = true; renderer.setRenderTarget(null); applyLift(); busy = false; moving = shadowsDirty = true; wake(); }); w.key = key; walkCache = w; } else w.relight();

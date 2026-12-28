@@ -1,6 +1,6 @@
 // Geometria wybranego mieszkania do spaceru: lica ścian, otwory, przeszkody, siatka przejść i szukanie drogi.
 // Czysty JS bez three.js, żeby dało się to sprawdzić testem dla wszystkich mieszkań.
-import { H, SLAB, BASE, wallsOf, openingOf } from './dane.js?v=9';
+import { H, SLAB, BASE, wallsOf, openingOf } from './dane.js?v=10';
 export const CEIL = H - SLAB - 0.018, EYE = 1.62, DOOR_H = 2.08;
 const TAU2 = Math.PI * 2, PI3 = Math.PI * 3, HALF = { party: 0.11, part: 0.05 }, inR = (r, x, z, e = 0) => x > r[0] - e && x < r[2] + e && z > r[1] - e && z < r[3] + e;
 

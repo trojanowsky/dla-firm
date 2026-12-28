@@ -1,8 +1,8 @@
 // Mieszkanie w pełnej wersji: ściany, stolarka, meble i drobiazgi widziane z wysokości oczu.
 // Meble liczone w kodzie, fotele, szafka, stoliki, lampa i rośliny z Poly Haven (CC0, lista w meble/ZRODLA.txt).
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { BASE, H, wallsOf, openingOf, styleOf } from './dane.js?v=9';
-import { CEIL, DOOR_H } from './uklad.js?v=9';
+import { BASE, H, wallsOf, openingOf, styleOf } from './dane.js?v=10';
+import { CEIL, DOOR_H } from './uklad.js?v=10';
 
 const PI = Math.PI, TAU = PI * 2, Q = PI / 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rng = s => () => ((s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d), s = Math.imul(s ^ (s >>> 12), 0x297a2d39), s ^= s >>> 15) >>> 0) / 4294967296;

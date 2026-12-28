@@ -1,6 +1,6 @@
 // Geometria domu do spaceru: lica ścian, otwory, przeszkody, siatka przejść, schody i szukanie drogi na dwóch piętrach.
 // Czysty JS bez three.js, żeby dało się to sprawdzić testem dla wszystkich domów.
-import { H, SLAB, BASE, PLATE, wallsOf, allVolumes } from './dane.js?v=2';
+import { H, SLAB, BASE, PLATE, wallsOf, allVolumes } from './dane.js?v=3';
 export const CEIL = H - SLAB - 0.018, EYE = 1.62, DOOR_H = 2.08;
 const TAU2 = Math.PI * 2, PI3 = Math.PI * 3, inR = (r, x, z, e = 0) => x > r[0] - e && x < r[2] + e && z > r[1] - e && z < r[3] + e;
 
@@ -57,7 +57,7 @@ export function layout(a) {   // jedna kondygnacja
   for (const q of solids) for (const side of [-1, 1]) {
     if (q.w.type === 'ext' && side === q.w.out) continue;
     const c = side < 0 ? q.lo : q.hi, pts = [q.s, q.e, q.w.s, q.w.e]; for (const o of solids) if (o !== q) pts.push(...(o.ax === q.ax ? [o.s, o.e] : [o.lo, o.hi])); for (const r of a.rects) pts.push(...(q.ax === 'x' ? [r[1], r[3]] : [r[0], r[2]]));
-    const l = [...new Set(pts.map(v => +v.toFixed(4)))].filter(v => (q.w.type === 'ext' ? v >= q.w.s - 1e-6 && v <= q.w.e + 1e-6 : v >= q.s - 1e-6 && v <= q.e + 1e-6)).sort((m, n) => m - n); let cur = null; const flush = () => { if (cur && cur.e - cur.s > 0.03) faces.push(cur); cur = null; };
+    const l = [...new Set(pts.map(v => +v.toFixed(4)))].filter(v => (q.w.type !== 'part' ? v >= q.w.s - 1e-6 && v <= q.w.e + 1e-6 : v >= q.s - 1e-6 && v <= q.e + 1e-6)).sort((m, n) => m - n); let cur = null; const flush = () => { if (cur && cur.e - cur.s > 0.03) faces.push(cur); cur = null; };
     for (let i = 0; i < l.length - 1; i++) {
       const m = (l[i] + l[i + 1]) / 2, x = q.ax === 'x' ? c + side * 0.012 : m, z = q.ax === 'x' ? m : c + side * 0.012;
       if (inA(x, z) && !solids.some(o => o !== q && inside(o, x, z))) { if (cur) cur.e = l[i + 1]; else cur = { ax: q.ax, c, side, s: l[i], e: l[i + 1], type: q.w.type, q, room: roomAt(x, z) }; } else flush();

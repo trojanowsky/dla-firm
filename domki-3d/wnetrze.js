@@ -1,9 +1,9 @@
 // Wnętrze jednego piętra w pełnej wersji: ściany, stolarka, schody, meble i drobiazgi widziane z wysokości oczu.
 // Meble liczone w kodzie; fotele, szafka, stoliki, lampa i rośliny z Poly Haven (CC0, lista w ../budynki-3d/meble/ZRODLA.txt).
 import * as THREE from '../assets/vendor/three.module.min.js';
-import { BASE, H, WALL, EAVE, BLD, roofOf } from './dane.js?v=2';
-import { CEIL, DOOR_H, FLIP } from './uklad.js?v=2';
-import { PI, TAU, Q, clamp, mix as lerp, rng, wob, rbox, cyl, grid, loft, lathe, tube, pillow } from './bryly.js?v=2';
+import { BASE, H, WALL, EAVE, BLD, roofOf } from './dane.js?v=3';
+import { CEIL, DOOR_H, FLIP } from './uklad.js?v=3';
+import { PI, TAU, Q, clamp, mix as lerp, rng, wob, rbox, cyl, grid, loft, lathe, tube, pillow } from './bryly.js?v=3';
 
 /* ---------- materiały ---------- */
 const GI_FN = `

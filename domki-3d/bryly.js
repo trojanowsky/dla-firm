@@ -79,8 +79,10 @@ export class Batch {
   }
   at(x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) { x *= this.fx; ry *= this.fx; rz *= this.fx; M4.compose(V3.set(x, y, z), QUA.setFromEuler(EUL.set(rx, ry, rz, 'YXZ')), V2.set(sx, sy, sz)); return this.base ? M5.multiplyMatrices(this.base, M4) : M4; }
   // środek w poziomie, y = dół; ucinane na wysokości top (przekrój piętra)
-  box(mat, x, y, z, w, h, d, color, ry = 0, rx = 0, rz = 0) { if (y >= this.top - 0.01) return this; h = Math.min(h, this.top - y); return this.geo(mat, BOX, color, this.at(x, y + h / 2, z, ry, rx, rz, w, h, d)); }
-  cyl(mat, x, y, z, r0, r1, h, color, seg = 14, rx = 0, rz = 0) { if (y >= this.top - 0.01) return this; h = Math.min(h, this.top - y); return this.geo(mat, new THREE.CylinderGeometry(r1, r0, h, seg), color, this.at(x, y + h / 2, z, 0, rx, rz)); }
+  box(mat, x, y, z, w, h, d, color, ry = 0, rx = 0, rz = 0) { if (y >= this.top - 0.01) return this; if (h > this.top - y) h = this.top - y - (this.cut = ((this.cut || 0) + 0.618034) % 1) * 0.013 - (this.base && mat.map ? 0.02 : 0);   // ucięte bryły nie kończą się równo, bo by migotały
+    return this.geo(mat, BOX, color, this.at(x, y + h / 2, z, ry, rx, rz, w, h, d)); }
+  cyl(mat, x, y, z, r0, r1, h, color, seg = 14, rx = 0, rz = 0) { if (y >= this.top - 0.01) return this; if (h > this.top - y) h = this.top - y - (this.cut = ((this.cut || 0) + 0.618034) % 1) * 0.013 - (this.base && mat.map ? 0.02 : 0);   // ucięte bryły nie kończą się równo, bo by migotały
+    return this.geo(mat, new THREE.CylinderGeometry(r1, r0, h, seg), color, this.at(x, y + h / 2, z, 0, rx, rz)); }
   ball(mat, x, y, z, r, color, sy = 1, d = 1) { if (y > this.top) return this; return this.geo(mat, new THREE.IcosahedronGeometry(r, d + 1), color, this.at(x, y, z, 0, 0, 0, 1, sy, 1)); }
   item(x, y, z, ry, fn, fx = 1) { const o = this.base, f = this.fx; this.base = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); this.fx = fx; fn(this); this.base = o; this.fx = f; return this; }
   // bryła z zestawu niżej ({ p, n, u, i })
