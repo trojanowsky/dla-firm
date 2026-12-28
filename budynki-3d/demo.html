@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budynek 3D: wybór mieszkania i spacer w środku</title>
+<meta name="description" content="Działający przykład: obracany budynek, wybór piętra i mieszkania, rzut z metrażem, spacer w środku i słońce o wybranej godzinie.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F3EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Budynek 3D: wybór mieszkania i spacer w środku">
+<meta property="og:description" content="Obróć budynek, kliknij piętro i wejdź do środka. Działa w przeglądarce, także na telefonie.">
+<meta property="og:image" content="https://trojanowsky.github.io/dla-firm/budynki-3d/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23F5F3EE' text-anchor='middle'%3EMT%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="styl.css?v=9">
+</head>
+<body>
+<!-- Wersja bez danych kontaktowych i bez linków do oferty: do wklejania na platformach (Useme, Upwork), które zabraniają kontaktu poza serwisem. -->
+<header>
+  <div class="wrap nav">
+    <span class="brand">Budynek 3D<small>Działający przykład</small></span>
+  </div>
+</header>
+
+<main>
+<section class="stage" id="demo" aria-labelledby="h-demo">
+  <div class="stage-in" id="stage">
+    <div class="stage-title">
+      <h2 id="h-demo">Kliknij piętro i&nbsp;zajrzyj do&nbsp;środka</h2>
+      <p>Budynek, mieszkania i&nbsp;ceny są wymyślone.</p>
+    </div>
+    <picture><source media="(max-width:1040px)" srcset="kadr-m.jpg"><img class="poster" src="kadr.jpg" width="1440" height="824" alt="Makieta 3D budynku mieszkalnego z ogrodem, stawem i parkingiem"></picture>
+    <canvas id="scene" aria-label="Budynek 3D. Przeciągnij, aby obrócić, kliknij mieszkanie, aby zobaczyć szczegóły. Te same mieszkania są na liście obok."></canvas>
+    <p class="loading" aria-hidden="true">Stawiam budynek…</p>
+    <p class="fallback">Ta przeglądarka nie pokazuje grafiki 3D. Lista mieszkań i&nbsp;rzuty działają normalnie.</p>
+    <div class="chips" id="chips" aria-hidden="true"></div>
+    <div class="tip" id="tip" hidden></div>
+    <svg class="puck" id="puck" aria-hidden="true"><polygon points=""/></svg>
+    <div class="walk" id="walk" hidden>
+      <div class="walk-top"><button type="button" id="walk-exit">← Wyjdź</button><p id="walk-room" role="status"></p></div>
+      <p class="walk-hint" id="walk-hint"></p>
+      <div class="walk-side"><button type="button" id="walk-out" hidden>Na balkon</button><div id="walk-map"></div></div>
+      <div class="walk-pad"><button type="button" id="walk-down" aria-label="Przytrzymaj, aby zejść niżej"><i></i>niżej</button><button type="button" class="walk-go" id="walk-go" aria-label="Przytrzymaj, aby lecieć do przodu">↑</button><button type="button" id="walk-up" aria-label="Przytrzymaj, aby wznieść się wyżej"><i></i>wyżej</button></div>
+    </div>
+
+    <div class="lift" role="group" aria-label="Wybór piętra">
+      <button type="button" data-fl="4" aria-pressed="false" aria-label="4. piętro">4</button>
+      <button type="button" data-fl="3" aria-pressed="false" aria-label="3. piętro">3</button>
+      <button type="button" data-fl="2" aria-pressed="false" aria-label="2. piętro">2</button>
+      <button type="button" data-fl="1" aria-pressed="false" aria-label="1. piętro">1</button>
+      <button type="button" data-fl="0" aria-pressed="false" aria-label="Parter">P</button>
+      <button type="button" data-fl="all" aria-pressed="true" class="all">Cały <br>budynek</button>
+    </div>
+
+    <div class="sunbar">
+      <div class="sunbar-top"><span>15&nbsp;maja, godz. <b id="clock">16:30</b></span><button type="button" id="play">▶ Cały dzień</button></div>
+      <input type="range" id="hour" min="5" max="22" step="0.1" value="16.6" aria-label="Godzina, o której świeci słońce">
+      <div class="view-btns"><button type="button" data-rot="1" aria-label="Obróć w lewo">↺</button><button type="button" data-rot="-1" aria-label="Obróć w prawo">↻</button><button type="button" data-zoom="0.82" aria-label="Przybliż">+</button><button type="button" data-zoom="1.22" aria-label="Oddal">−</button></div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Mieszkania">
+      <div id="list-view">
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Liczba pokoi"><button type="button" data-count="0" aria-pressed="true">Wszystkie</button><button type="button" data-count="1" aria-pressed="false">1</button><button type="button" data-count="3" aria-pressed="false">3</button><button type="button" data-count="4" aria-pressed="false">4</button><span>pokoje</span></div>
+          <label class="check"><input type="checkbox" id="free"> Tylko wolne</label>
+        </div>
+        <p class="count" id="count" role="status"></p>
+        <div id="rows"></div>
+      </div>
+      <div id="detail" hidden></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<script type="module" src="demo.js?v=8"></script>
+</body>
+</html>
