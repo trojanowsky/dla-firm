@@ -1,7 +1,8 @@
 // Osiedle przykładowe: domy, działki, style, ceny (wszystko fikcyjne).
 // Świat: x = wschód, z = południe, metry. Plan domu ma front (ulicę) w −z i ogród w +z, potem jest ustawiany na działce.
 export const H = 3, SLAB = 0.3, BASE = 0.3, WALL = 0.3, HP = 0.15;   // HP = połowa ściany między domami
-export const LAT = 52, LON = 19.5, DAY = 135;                         // 15 maja, środek Polski
+const PLACE = globalThis.OSIEDLE_MIEJSCE || { lat: 52, lon: 19.5, utc: 2 };   // środek Polski; wersja angielska podaje własne miejsce
+export const LAT = PLACE.lat, LON = PLACE.lon, DAY = 135;             // 15 maja
 const PI = Math.PI, Q = PI / 2;
 const R = (n, ...r) => ({ n, r });
 const D = (ax, c, m, w = 0.85, o) => ({ ax, c, m, w, ...o });         // drzwi: ściana x=c (ax 'x') albo z=c (ax 'z'), środek m
@@ -156,8 +157,8 @@ export function wallsOf(h, fl) {
 }
 
 /* ---------- słońce ---------- */
-export function sunAt(hour) {   // prawdziwa pozycja: hour w czasie letnim (UTC+2)
-  const rad = PI / 180, B0 = (360 / 365) * (DAY - 81) * rad, eot = 9.87 * Math.sin(2 * B0) - 7.53 * Math.cos(B0) - 1.5 * Math.sin(B0), dec = 23.45 * Math.sin(B0) * rad, lat = LAT * rad, h = (hour - 2 + LON / 15 + eot / 60 - 12) * 15 * rad;
+export function sunAt(hour) {   // prawdziwa pozycja: hour w miejscowym czasie letnim
+  const rad = PI / 180, B0 = (360 / 365) * (DAY - 81) * rad, eot = 9.87 * Math.sin(2 * B0) - 7.53 * Math.cos(B0) - 1.5 * Math.sin(B0), dec = 23.45 * Math.sin(B0) * rad, lat = LAT * rad, h = (hour - PLACE.utc + LON / 15 + eot / 60 - 12) * 15 * rad;
   const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(h)), az = Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) + PI;
   return { el, az, x: Math.sin(az) * Math.cos(el), y: Math.sin(el), z: -Math.cos(az) * Math.cos(el) };
 }

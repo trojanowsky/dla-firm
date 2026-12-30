@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D homes: pick a lot, change the exterior, walk inside</title>
+<meta name="description" content="Working example: site plan, home list, exterior options, floor plans, a walkthrough of both floors and the sun at any time of day.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F3EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="3D homes: pick a lot, change the exterior, walk inside">
+<meta property="og:description" content="Click a home, change its exterior and walk inside. Runs in the browser, on phones too.">
+<meta property="og:image" content="https://trojanowsky.github.io/dla-firm/domki-3d/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23F5F3EE' text-anchor='middle'%3EMT%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../domki-3d/styl.css?v=1">
+<style>.panel .look .seg button{padding-inline:9px}</style>
+<script>/* sun position for the sample community: Denver, Colorado, daylight time */ window.OSIEDLE_MIEJSCE = { lat: 39.74, lon: -104.99, utc: -6 };</script>
+</head>
+<body>
+<!-- No contact details and no links to the offer: safe to share on platforms (Upwork, Fiverr) that don't allow outside contact. -->
+<header>
+  <div class="wrap nav">
+    <span class="brand">3D homes<small>Working example</small></span>
+  </div>
+</header>
+
+<main>
+<section class="stage" id="demo" aria-labelledby="h-demo">
+  <div class="stage-in" id="stage">
+    <div class="stage-title">
+      <h2 id="h-demo">Pick a&nbsp;home and walk inside</h2>
+      <p>The community, homes and prices are made up.</p>
+    </div>
+    <picture><source media="(max-width:1040px)" srcset="../domki-3d/kadr-m.jpg"><img class="poster" src="../domki-3d/kadr.jpg" width="1440" height="824" alt="3D model of a community with townhomes, twin homes and single-family homes, backyards and a pond"></picture>
+    <canvas id="scene" aria-label="3D community of homes. Drag to rotate, click a home to see its details. The same homes are on the site plan and in the list."></canvas>
+    <p class="loading" aria-hidden="true">Building the community…</p>
+    <p class="fallback">This browser can't show 3D graphics. The site plan, home list and floor plans still work.</p>
+    <div class="chips" id="chips" aria-hidden="true"></div>
+    <div class="tip" id="tip" hidden></div>
+    <svg class="puck" id="puck" aria-hidden="true"><polygon points=""/></svg>
+    <div class="walk" id="walk" hidden>
+      <div class="walk-top"><button type="button" id="walk-exit">← Exit</button><p id="walk-room" role="status"></p><div class="walk-fin" id="walk-fin" role="group" aria-label="Interior finish"></div></div>
+      <p class="walk-hint" id="walk-hint"></p>
+      <div class="walk-side"><div class="walk-go2"><button type="button" id="walk-lvl">Go upstairs</button><button type="button" id="walk-out">Backyard</button></div><div id="walk-map"></div></div>
+      <div class="walk-pad"><button type="button" id="walk-down" aria-label="Hold to move down"><i></i>lower</button><button type="button" class="walk-go" id="walk-go" aria-label="Hold to move forward">↑</button><button type="button" id="walk-up" aria-label="Hold to move up"><i></i>higher</button></div>
+    </div>
+
+    <div class="lift" role="group" aria-label="View of the selected home">
+      <button type="button" data-fl="2" aria-pressed="true">Whole home</button>
+      <button type="button" data-fl="1" aria-pressed="false">Second floor</button>
+      <button type="button" data-fl="0" aria-pressed="false">First floor</button>
+    </div>
+
+    <div class="sunbar">
+      <div class="sunbar-top"><span>May&nbsp;15, <b id="clock">4:30&nbsp;PM</b></span><button type="button" id="play">▶ Full day</button></div>
+      <input type="range" id="hour" min="5" max="22" step="0.1" value="16.6" aria-label="Time of day for the sun">
+      <p class="share" id="share" hidden></p>
+      <div class="view-btns"><button type="button" data-rot="1" aria-label="Rotate left">↺</button><button type="button" data-rot="-1" aria-label="Rotate right">↻</button><button type="button" data-zoom="0.82" aria-label="Zoom in">+</button><button type="button" data-zoom="1.22" aria-label="Zoom out">−</button></div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Homes">
+      <div id="list-view">
+        <div class="site-map" id="site-map"></div>
+        <div class="filters">
+          <div class="seg wrap-seg" role="group" aria-label="Home type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="Szeregowy" aria-pressed="false">Townhomes</button><button type="button" data-type="Bliźniak" aria-pressed="false">Twin homes</button><button type="button" data-type="Wolnostojący" aria-pressed="false">Single-family</button><label class="check"><input type="checkbox" id="free"> Available only</label></div>
+          <div class="look"><p>Community style</p><div class="seg" role="group" aria-label="Community style"><button type="button" data-style="mix" aria-pressed="true">Mixed</button><button type="button" data-style="0" aria-pressed="false">Farmhouse</button><button type="button" data-style="1" aria-pressed="false">Modern</button><button type="button" data-style="2" aria-pressed="false">Classic</button></div></div>
+        </div>
+        <p class="count" id="count" role="status"></p>
+        <div id="rows"></div>
+      </div>
+      <div id="detail" hidden></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<script type="module" src="demo.js?v=1"></script>
+</body>
+</html>

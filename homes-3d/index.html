@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D home tours and configurators for home builders | Mikołaj Trojanowski</title>
+<meta name="description" content="Interactive 3D homes for builder websites: buyers pick a lot, change the exterior, walk through both floors and check the sun on the patio. Try the working demo.">
+<link rel="canonical" href="https://trojanowsky.github.io/dla-firm/homes-3d/">
+<meta property="og:url" content="https://trojanowsky.github.io/dla-firm/homes-3d/">
+<meta name="theme-color" content="#F5F3EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Let buyers walk through the home before you build it">
+<meta property="og:description" content="Pick a home, change the exterior, walk inside. A working demo for home builders.">
+<meta property="og:image" content="https://trojanowsky.github.io/dla-firm/domki-3d/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%23F5F3EE' text-anchor='middle'%3EMT%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../domki-3d/styl.css?v=1">
+<style>.panel .look .seg button{padding-inline:9px}</style>
+<script>/* sun position for the sample community: Denver, Colorado, daylight time */ window.OSIEDLE_MIEJSCE = { lat: 39.74, lon: -104.99, utc: -6 };</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"Interactive 3D homes for home builders","serviceType":"3D website and home configurator","areaServed":{"@type":"Country","name":"United States"},"url":"https://trojanowsky.github.io/dla-firm/homes-3d/","provider":{"@type":"Person","name":"Mikołaj Trojanowski","url":"https://trojanowsky.github.io/"}}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/us/">Mikołaj Trojanowski<small>3D websites for home builders</small></a>
+    <ul>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#builders">What buyers can do</a></li>
+      <li><a href="#styles">Styles</a></li>
+      <li><a href="#start">How it works</a></li>
+      <li><a href="/us/">All services</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-top">
+    <h1>Let buyers walk through the home before you build it</h1>
+    <div>
+      <p class="lead">Interactive 3D homes for builders of modular homes, ADUs and small communities. Buyers pick a&nbsp;lot, change the exterior, walk upstairs and see when the sun reaches the patio. It runs in a&nbsp;normal browser, on phones too.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="#demo">Try the demo</a><a class="btn btn-ghost" href="#contact">Send your floor plans</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="demo" aria-labelledby="h-demo">
+  <div class="stage-in" id="stage">
+    <div class="stage-title">
+      <h2 id="h-demo">Pick a&nbsp;home and walk inside</h2>
+      <p>The community, homes and prices are made up.</p>
+    </div>
+    <picture><source media="(max-width:1040px)" srcset="../domki-3d/kadr-m.jpg"><img class="poster" src="../domki-3d/kadr.jpg" width="1440" height="824" alt="3D model of a community with townhomes, twin homes and single-family homes, backyards and a pond"></picture>
+    <canvas id="scene" aria-label="3D community of homes. Drag to rotate, click a home to see its details. The same homes are on the site plan and in the list."></canvas>
+    <p class="loading" aria-hidden="true">Building the community…</p>
+    <p class="fallback">This browser can't show 3D graphics. The site plan, home list and floor plans still work.</p>
+    <div class="chips" id="chips" aria-hidden="true"></div>
+    <div class="tip" id="tip" hidden></div>
+    <svg class="puck" id="puck" aria-hidden="true"><polygon points=""/></svg>
+    <div class="walk" id="walk" hidden>
+      <div class="walk-top"><button type="button" id="walk-exit">← Exit</button><p id="walk-room" role="status"></p><div class="walk-fin" id="walk-fin" role="group" aria-label="Interior finish"></div></div>
+      <p class="walk-hint" id="walk-hint"></p>
+      <div class="walk-side"><div class="walk-go2"><button type="button" id="walk-lvl">Go upstairs</button><button type="button" id="walk-out">Backyard</button></div><div id="walk-map"></div></div>
+      <div class="walk-pad"><button type="button" id="walk-down" aria-label="Hold to move down"><i></i>lower</button><button type="button" class="walk-go" id="walk-go" aria-label="Hold to move forward">↑</button><button type="button" id="walk-up" aria-label="Hold to move up"><i></i>higher</button></div>
+    </div>
+
+    <div class="lift" role="group" aria-label="View of the selected home">
+      <button type="button" data-fl="2" aria-pressed="true">Whole home</button>
+      <button type="button" data-fl="1" aria-pressed="false">Second floor</button>
+      <button type="button" data-fl="0" aria-pressed="false">First floor</button>
+    </div>
+
+    <div class="sunbar">
+      <div class="sunbar-top"><span>May&nbsp;15, <b id="clock">4:30&nbsp;PM</b></span><button type="button" id="play">▶ Full day</button></div>
+      <input type="range" id="hour" min="5" max="22" step="0.1" value="16.6" aria-label="Time of day for the sun">
+      <p class="share" id="share" hidden></p>
+      <div class="view-btns"><button type="button" data-rot="1" aria-label="Rotate left">↺</button><button type="button" data-rot="-1" aria-label="Rotate right">↻</button><button type="button" data-zoom="0.82" aria-label="Zoom in">+</button><button type="button" data-zoom="1.22" aria-label="Zoom out">−</button></div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Homes">
+      <div id="list-view">
+        <div class="site-map" id="site-map"></div>
+        <div class="filters">
+          <div class="seg wrap-seg" role="group" aria-label="Home type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="Szeregowy" aria-pressed="false">Townhomes</button><button type="button" data-type="Bliźniak" aria-pressed="false">Twin homes</button><button type="button" data-type="Wolnostojący" aria-pressed="false">Single-family</button><label class="check"><input type="checkbox" id="free"> Available only</label></div>
+          <div class="look"><p>Community style</p><div class="seg" role="group" aria-label="Community style"><button type="button" data-style="mix" aria-pressed="true">Mixed</button><button type="button" data-style="0" aria-pressed="false">Farmhouse</button><button type="button" data-style="1" aria-pressed="false">Modern</button><button type="button" data-style="2" aria-pressed="false">Classic</button></div></div>
+        </div>
+        <p class="count" id="count" role="status"></p>
+        <div id="rows"></div>
+      </div>
+      <div id="detail" hidden></div>
+    </aside>
+  </div>
+</section>
+
+<section id="builders" aria-labelledby="h-dev">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">For home builders</p>
+      <div>
+        <h2 id="h-dev">Buyers ask about more than square footage</h2>
+        <p class="lead">Which lot to take, where the light comes from, what the second floor feels like, whether the exterior can be brick. Here they check it themselves before they call your sales office.</p>
+      </div>
+    </div>
+    <dl class="gives">
+      <div><dt>Site plan</dt><dd>The plan, the 3D model and the list show the same homes. Your office changes a&nbsp;status or a&nbsp;price in one place, and buyers see what is available.</dd></div>
+      <div><dt>Lot and sunlight</dt><dd>Every home shows its lot size and the hours of sun on the patio. Shade from the home and its neighbors is calculated for the location and date.</dd></div>
+      <div><dt>Both floors</dt><dd>Buyers lift off the roof, look at each floor from above and on the floor plan, then walk through the living room and up the stairs.</dd></div>
+      <div><dt>Options and price</dt><dd>Style, exterior and interior finish change right away, in the model and during the walkthrough. The price updates with exterior upgrades.</dd></div>
+      <div><dt>Backyard and surroundings</dt><dd>Buyers step from the living room onto the patio and into the backyard, then fly over the whole community.</dd></div>
+      <div><dt>Leads with context</dt><dd>The inquiry form adds the home number and the chosen options, so your salesperson knows what the call is about.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="hotel" id="styles" aria-labelledby="h-sty">
+  <div class="wrap">
+    <div class="sty-head">
+      <h2 id="h-sty">One floor plan, three looks</h2>
+      <p class="lead">The floor plans stay the same and the character changes. Click a&nbsp;style and the whole community in the demo is rebuilt in front of you.</p>
+    </div>
+    <div class="styles">
+      <button type="button" data-show="0"><img src="../domki-3d/styl-stodola.jpg" width="960" height="640" loading="lazy" alt="Row of townhomes with gable roofs, light stucco, wood and dark metal roofing"><b>Farmhouse</b><span>Gable roof without eaves, standing seam metal</span></button>
+      <button type="button" data-show="1"><img src="../domki-3d/styl-kostka.jpg" width="960" height="640" loading="lazy" alt="The same row with flat roofs and a frame around the second floor"><b>Modern</b><span>Flat roof, framed second floor, shaded patio</span></button>
+      <button type="button" data-show="2"><img src="../domki-3d/styl-klasyczny.jpg" width="960" height="640" loading="lazy" alt="The same row with roof tiles, eaves and chimneys"><b>Classic</b><span>Tile roof, eaves, gutters and a&nbsp;brick chimney</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="head">
+      <p class="label">How it works</p>
+      <div>
+        <h2 id="h-start">Floor plans and elevations are enough</h2>
+        <p class="lead">You don't need a&nbsp;3D model or renderings. The community in the demo was also built from scratch, with its backyards, furniture and lighting.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><h3>You send drawings</h3><p>Floor plans, elevations and photos of your finishes. A&nbsp;site plan too, if you sell lots.</p></li>
+      <li><h3>You get a&nbsp;fixed price</h3><p>It depends on the number of home models and options, not on the number of lots. You get the price and the delivery date before I&nbsp;start.</p></li>
+      <li><h3>You review the model</h3><p>First the shapes, lots and camera. Changes are fastest at this stage.</p></li>
+      <li><h3>You take it over</h3><p>You receive the files and the rights, and your office updates prices and availability.</p></li>
+    </ol>
+
+    <div class="faq">
+      <h3>Common questions</h3>
+      <div>
+        <details><summary>We only build one or two models. Does this make sense?</summary><p>Yes. One home model with a&nbsp;few exterior options is a&nbsp;smaller project than this demo, so it takes less work and costs less.</p></details>
+        <details><summary>Will it run on a&nbsp;buyer's phone?</summary><p>Yes, with lighter graphics. If a&nbsp;device can't handle 3D, the site plan, home list and floor plans with prices still work, so nobody lands on an empty page.</p></details>
+        <details><summary>Can you add it to our current website?</summary><p>Yes. The 3D homes can be embedded in your existing site as a&nbsp;module.</p></details>
+        <details><summary>How do you know when the patio is in the sun?</summary><p>From the position of the sun for the location, date and time, and from the shapes of the homes. The demo uses May&nbsp;15 in Denver, Colorado. Trees aren't counted, because they grow and lose their leaves.</p></details>
+        <details><summary>Where are you based?</summary><p>In Lublin, Poland. We can work by email and shared previews, so the time difference doesn't hold things up.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="h-kon">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 id="h-kon">What do you want to show?</h2>
+      <p class="lead">Tell me what you build, how many models you have and what your buyers can choose. The first conversation and the quote are free.</p>
+      <p class="mail"><a href="mailto:trojanowskyyyy@gmail.com">trojanowskyyyy@gmail.com</a></p>
+    </div>
+    <form id="form" novalidate>
+      <div class="row2"><label>Name<input name="name" autocomplete="name"></label><label>Company<input name="company" autocomplete="organization"></label></div>
+      <label>What do you build?<select name="what"><option>Modular or prefab homes</option><option>ADUs</option><option>Townhomes</option><option>Single-family homes</option><option>A mixed community</option><option>Something else</option></select></label>
+      <label>Message<textarea name="msg" placeholder="For example: three ADU models, four exteriors, sales start in May."></textarea></label>
+      <button class="btn btn-light" type="submit">Write an email</button>
+      <p class="small">The button opens your email app with the message ready. This page stores nothing and uses no cookies.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Mikołaj Trojanowski</span><span><a href="/us/">Websites, apps, 3D and video</a></span></div></footer>
+
+<script type="module" src="demo.js?v=1"></script>
+<script>
+(function(){
+  var h=document.querySelector('header');addEventListener('scroll',function(){h.classList.toggle('scrolled',scrollY>8)},{passive:true});
+  document.getElementById('form').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target.elements,w=f.msg.value.trim(),c=f.what.value,n=f.company.value.trim(),p=f.name.value.trim();
+    location.href='mailto:trojanowskyyyy@gmail.com?subject='+encodeURIComponent('3D homes: '+c+(n?' - '+n:''))+'&body='+encodeURIComponent('Hi Mikołaj,\n\n'+(w||"I'd like to talk about 3D homes for our website.")+'\n\nWe build: '+c+(n?'\nCompany: '+n:'')+(p?'\n\n'+p:''))});
+})();
+</script>
+</body>
+</html>
